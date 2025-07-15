@@ -8,6 +8,10 @@ public class CPU extends Hardware {
     private String socket;
     private int cache;
 
+    public CPU(){
+        super();
+    }
+
     public CPU(String nome, String descrizione, double prezzo, String marca, int quantita, String immagine, Double sconto,
                String chipset, double frequenza, int numeroCore, String socket, int cache) {
         super(nome, descrizione, prezzo, marca, quantita, immagine, sconto, Hardware.CategoriaHardware.CPU);

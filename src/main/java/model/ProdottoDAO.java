@@ -33,7 +33,7 @@ public class ProdottoDAO {
     }
 
     protected void doUpdate(Prodotto prodotto) throws SQLException {
-        String sql = "UPDATE Prodotto SET nome = ?, descrizione = ?, prezzo = ?, marca = ?, quantita = ?, sconto = ?, immaginePath = ?, categoriaProdotto = ?;" +
+        String sql = "UPDATE Prodotto SET nome = ?, descrizione = ?, prezzo = ?, marca = ?, quantita = ?, sconto = ?, immaginePath = ?, categoriaProdotto = ? " +
                 "WHERE id = ?";
 
         try (Connection conn = ConPool.getConnection();
@@ -64,7 +64,7 @@ public class ProdottoDAO {
     }
 
     protected Prodotto doRetriveById(int id) throws SQLException {
-        String sql = "SELECT * FROM CPU WHERE id = ?";
+        String sql = "SELECT * FROM Prodotto WHERE id = ?";
 
         try (Connection conn = ConPool.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -89,7 +89,8 @@ public class ProdottoDAO {
         }
         return null;
     }
-    public List<Prodotto> doRetriveAll() throws SQLException{
+
+    public List<Prodotto> doRetriveAll() throws SQLException {
         List<Prodotto> prodotti = new ArrayList<>();
         String sql = "SELECT * FROM Prodotto";
 
