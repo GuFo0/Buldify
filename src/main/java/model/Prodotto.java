@@ -17,13 +17,14 @@ public class Prodotto {
     public Prodotto() {}
 
     public Prodotto(String nome, String descrizione, double prezzo, String marca,
-                    int quantita, String immagine, CategoriaProdotto categoriaProdotto) {
+                    int quantita, String immagine, Double sconto, CategoriaProdotto categoriaProdotto) {
         this.nome = nome;
         this.descrizione = descrizione;
         this.prezzo = prezzo;
         this.marca = marca;
         this.quantita = quantita;
         this.immagine = immagine;
+        this.sconto = sconto;
         this.categoriaProdotto = categoriaProdotto;
     }
 

@@ -4,11 +4,11 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class ProdottoDAO {
+public class ProdottoDAO {
 
     protected void doSave(Prodotto prodotto) throws SQLException {
-        String sql = "INSERT INTO Prodotto (nome, descrizione, prezzo, marca, quantita_disponibile, immagine) " +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Prodotto (nome, descrizione, prezzo, marca, quantita, sconto, immaginePath, categoriaProdotto) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = ConPool.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -18,7 +18,9 @@ public abstract class ProdottoDAO {
             stmt.setDouble(3, prodotto.getPrezzo());
             stmt.setString(4, prodotto.getMarca());
             stmt.setInt(5, prodotto.getQuantita());
-            stmt.setString(6, prodotto.getImmagine());
+            stmt.setDouble(6, prodotto.getSconto());
+            stmt.setString(7, prodotto.getImmagine());
+            stmt.setString(8, prodotto.getCategoriaProdotto().name());
 
             stmt.executeUpdate();
 
@@ -31,7 +33,7 @@ public abstract class ProdottoDAO {
     }
 
     protected void doUpdate(Prodotto prodotto) throws SQLException {
-        String sql = "UPDATE Prodotto SET nome = ?, descrizione = ?, prezzo = ?, marca = ?, quantita = ?, immagine = ? " +
+        String sql = "UPDATE Prodotto SET nome = ?, descrizione = ?, prezzo = ?, marca = ?, quantita = ?, sconto = ?, immaginePath = ?, categoriaProdotto = ?;" +
                 "WHERE id = ?";
 
         try (Connection conn = ConPool.getConnection();
@@ -43,6 +45,8 @@ public abstract class ProdottoDAO {
             stmt.setString(4, prodotto.getMarca());
             stmt.setInt(5, prodotto.getQuantita());
             stmt.setString(6, prodotto.getImmagine());
+            stmt.setString(7, prodotto.getImmagine());
+            stmt.setString(8, prodotto.getCategoriaProdotto().name());
 
             stmt.executeUpdate();
         }
