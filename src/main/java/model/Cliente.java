@@ -7,20 +7,22 @@ public class Cliente {
     private String cognome;
     private String email;
     private String password;
+    private String telefono;
     private String indirizzo;
-    private java.sql.Date dataNascita;
+    private String CAP;
 
     // Costruttori
     public Cliente() {}
 
-    public Cliente(String nome, String cognome, String email, String password,
-                   String indirizzo, java.sql.Date dataNascita) {
+    public Cliente(String nome, String cognome, String email, String telefono, String password,
+                   String indirizzo, String CAP) {
         this.nome = nome;
         this.cognome = cognome;
         this.email = email;
+        this.telefono = telefono;
         this.password = password;
         this.indirizzo = indirizzo;
-        this.dataNascita = dataNascita;
+        this.CAP = CAP;
     }
 
     // Getters e Setters
@@ -42,7 +44,10 @@ public class Cliente {
     public String getIndirizzo() { return indirizzo; }
     public void setIndirizzo(String indirizzo) { this.indirizzo = indirizzo; }
 
-    public java.sql.Date getDataNascita() { return dataNascita; }
-    public void setDataNascita(java.sql.Date dataNascita) { this.dataNascita = dataNascita; }
+    public String getCAP() {return CAP;}
+    public void setCAP(String CAP) {this.CAP = CAP;}
+
+    public String getTelefono() { return telefono;}
+    public void setTelefono(String telefono){this.telefono = telefono;}
 }
 
