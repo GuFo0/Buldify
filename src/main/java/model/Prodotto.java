@@ -1,3 +1,5 @@
+package model;
+
 // Prodotto.java (classe astratta per tutti i componenti)
 public abstract class Prodotto {
     protected int id;

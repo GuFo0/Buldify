@@ -1,3 +1,5 @@
+package model;
+
 // Cliente.java
 public class Cliente {
     private int id;
