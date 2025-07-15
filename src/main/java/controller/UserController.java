@@ -96,46 +96,56 @@ public class UserController extends HttpServlet {
     }
     
     private void registerUser(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        String firstName = request.getParameter("firstName");
-        String lastName = request.getParameter("lastName");
-        String dateOfBirth = request.getParameter("dateOfBirth");
-        String email = request.getParameter("email");
-        String password = request.getParameter("password");
-        String shippingAddress = request.getParameter("shippingAddress");
-        
-        // Validate inputs
-        if (firstName == null || lastName == null || dateOfBirth == null || 
-            email == null || password == null || shippingAddress == null ||
-            firstName.trim().isEmpty() || lastName.trim().isEmpty() || dateOfBirth.trim().isEmpty() || 
-            email.trim().isEmpty() || password.trim().isEmpty() || shippingAddress.trim().isEmpty()) {
-            
-            request.setAttribute("errorMessage", "All fields are required");
-            request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
-            return;
+                String nome = request.getParameter("nome");
+                String cognome = request.getParameter("cognome");
+                String email = request.getParameter("email");
+                String indirizzo = request.getParameter("indirizzo");
+                String tel = request.getParameter("tel");
+                String password = request.getParameter("password");
+                String cap = request.getParameter("cap");
+
+
+                String url = "jdbc:mysql://localhost:3306/loginDB";
+                String dbUser = "root";
+                String dbPassword = "password";
+
+                response.setContentType("text/html");
+                PrintWriter out = response.getWriter();
+
+                try (Connection conn = DriverManager.getConnection(url, dbUser, dbPassword)) {
+
+                    String checkQuery = "SELECT 1 FROM Cliente WHERE email = ?";
+                    PreparedStatement checkStmt = conn.prepareStatement(checkQuery);
+                    checkStmt.setString(1, email);
+                    var resultSet = checkStmt.executeQuery();
+
+                    if (resultSet.next()) {
+                        response.getWriter().println("<h2>Errore: l'email è già registrata!</h2>");
+
+                    } else {
+
+                        String query = "INSERT INTO Cliente(nome, cognome, email,telefono, password, indirizzo, cap) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                        PreparedStatement stmt = conn.prepareStatement(query);
+                        stmt.setString(1, nome);
+                        stmt.setString(2, cognome);
+                        stmt.setString(3, email);
+                        stmt.setString(4, tel);
+                        stmt.setString(5, password);
+                        stmt.setString(6, indirizzo);
+                        stmt.setString(7, cap);
+                        stmt.executeUpdate();
+                        stmt.close();
+                        conn.close();
+
+                        response.setContentType("text/html");
+                        response.getWriter().println("<h2>Registrazione completata con successo!</h2>");
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    response.getWriter().println("<h2>Errore durante la registrazione!</h2>");
+                }
+            }
         }
-        
-        // Check if email already exists
-        if (userDAO.getUserByEmail(email) != null) {
-            request.setAttribute("errorMessage", "Email already registered");
-            request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
-            return;
-        }
-        
-        // Create user
-        User user = new User();
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
-        user.setDateOfBirth(dateOfBirth);
-        user.setEmail(email);
-        user.setPassword(password); // In a real app, encrypt this
-        user.setShippingAddress(shippingAddress);
-        
-        userDAO.insertUser(user);
-        
-        // Auto login after registration
-        HttpSession session = request.getSession();
-        session.setAttribute("user", user);
-        response.sendRedirect(request.getContextPath() + "/controller/home");
     }
     
     private void updateProfile(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

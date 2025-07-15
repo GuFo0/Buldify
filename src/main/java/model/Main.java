@@ -1,5 +1,7 @@
 // ========================= CLASSI DAO =========================
 
+import model.Ordine;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
