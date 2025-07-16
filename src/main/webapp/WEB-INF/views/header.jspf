@@ -1,0 +1,36 @@
+<%@ page import="model.bean.Cliente" %>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buildify - Il Tuo PC Su Misura</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
+</head>
+<body>
+
+<header>
+    <a href="${pageContext.request.contextPath}/" class="logo">Buildify</a>
+    <nav>
+        <ul>
+            <li><a href="${pageContext.request.contextPath}/">Home</a></li>
+            <li><a href="${pageContext.request.contextPath}/products">Prodotti</a></li>
+            <li><a href="#">PC Builder</a></li>
+
+            <%-- Check if user is logged in --%>
+            <% if (session.getAttribute("user") == null) { %>
+                <%-- User is a guest --%>
+                <li><a href="${pageContext.request.contextPath}/cart">Carrello</a></li>
+                <li><a href="${pageContext.request.contextPath}/auth" class="button">Login</a></li>
+            <% } else { %>
+                <%-- User is logged in --%>
+                <% Cliente user = (Cliente) session.getAttribute("user"); %>
+                <li><a href="${pageContext.request.contextPath}/account">Benvenuto, <%= user.getNome() %></a></li>
+                <li><a href="${pageContext.request.contextPath}/cart">Carrello</a></li>
+                <li><a href="${pageContext.request.contextPath}/auth?action=logout">Logout</a></li>
+            <% } %>
+        </ul>
+    </nav>
+</header>
+
+<main class="container">
