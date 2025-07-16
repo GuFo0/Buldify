@@ -1,17 +1,24 @@
 package model;
 
-// Periferica.java (classe astratta per periferiche)
-public abstract class Periferica extends Prodotto {
-    protected String connettivita;
-    
-    public Periferica() {}
-    
-    public Periferica(String nome, String descrizione, double prezzo, String marca, 
-                      int quantitaDisponibile, String immagine, String connettivita) {
-        super(nome, descrizione, prezzo, marca, quantitaDisponibile, immagine);
-        this.connettivita = connettivita;
+public class Periferica extends Prodotto {
+    public enum CategoriaPeriferica { Mouse, Tastiera, Monitor, Cuffie }
+
+    private CategoriaPeriferica categoriaPeriferica;
+
+    public Periferica(){
+        super();
     }
-    
-    public String getConnettivita() { return connettivita; }
-    public void setConnettivita(String connettivita) { this.connettivita = connettivita; }
+    public Periferica(String nome, String descrizione, double prezzo, String marca, int quantita, String immagine, double sconto,
+                      CategoriaPeriferica categoriaPeriferica) {
+        super(nome, descrizione, prezzo, marca, quantita, immagine, sconto, CategoriaProdotto.PERIFERICA);
+        this.categoriaPeriferica = categoriaPeriferica;
+    }
+
+    public CategoriaPeriferica getCategoriaPeriferica() {
+        return categoriaPeriferica;
+    }
+
+    public void setCategoriaPeriferica(CategoriaPeriferica categoriaPeriferica) {
+        this.categoriaPeriferica = categoriaPeriferica;
+    }
 }

@@ -1,38 +1,33 @@
 package model;
 
-// CasePC.java
-public class CasePC extends Prodotto 
-{
+public class CasePC extends Hardware {
     private String formato;
-    private String materiale;
-    private boolean finestraLaterale;
-    private int numeroVentole;
-    
-    public CasePC() {}
-    
-    public CasePC(String nome, String descrizione, double prezzo, String marca, 
-                  int quantitaDisponibile, String immagine, String formato, 
-                  String materiale, boolean finestraLaterale, int numeroVentole) {
-        super(nome, descrizione, prezzo, marca, quantitaDisponibili, immagine);
-        this.formato = formato;
-        this.materiale = materiale;
-        this.finestraLaterale = finestraLaterale;
-        this.numeroVentole = numeroVentole;
+    private boolean isRGB;
+
+
+    public CasePC(){
+        super();
     }
-    
-    @Override
-    public String getTipo() { return "CasePC"; }
-    
-    // Getters e Setters specifici
-    public String getFormato() { return formato; }
-    public void setFormato(String formato) { this.formato = formato; }
-    
-    public String getMateriale() { return materiale; }
-    public void setMateriale(String materiale) { this.materiale = materiale; }
-    
-    public boolean isFinestraLaterale() { return finestraLaterale; }
-    public void setFinestraLaterale(boolean finestraLaterale) { this.finestraLaterale = finestraLaterale; }
-    
-    public int getNumeroVentole() { return numeroVentole; }
-    public void setNumeroVentole(int numeroVentole) { this.numeroVentole = numeroVentole; }
+    public CasePC(String nome, String descrizione, double prezzo, String marca, int quantita, String immagine, Double sconto,
+                  String formato, boolean isRGB) {
+        super(nome, descrizione, prezzo, marca, quantita, immagine, sconto, CategoriaHardware.CasePC);
+        this.formato = formato;
+        this.isRGB = isRGB;
+    }
+
+    public String getFormato() {
+        return formato;
+    }
+
+    public void setFormato(String formato) {
+        this.formato = formato;
+    }
+
+    public boolean isRGB() {
+        return isRGB;
+    }
+
+    public void setRGB(boolean RGB) {
+        isRGB = RGB;
+    }
 }

@@ -1,42 +1,43 @@
 package model;
 
-// RAM.java
-public class RAM extends Prodotto {
-    private int capacita;
+public class RAM extends Hardware {
     private String tipo;
-    private int frequenza;
-    private String timing;
-    private int numeroModuli;
-    
-    public RAM() {}
-    
-    public RAM(String nome, String descrizione, double prezzo, String marca, 
-               int quantitaDisponibile, String immagine, int capacita, String tipo, 
-               int frequenza, String timing, int numeroModuli) {
-        super(nome, descrizione, prezzo, marca, quantitaDisponibile, immagine);
-        this.capacita = capacita;
-        this.tipo = tipo;
-        this.frequenza = frequenza;
-        this.timing = timing;
-        this.numeroModuli = numeroModuli;
+    private int dimensioneGB;
+    private int frequenzaMHz;
+
+
+    public RAM(){
+        super();
     }
-    
-    @Override
-    public String getTipo() { return "RAM"; }
-    
-    // Getters e Setters specifici
-    public int getCapacita() { return capacita; }
-    public void setCapacita(int capacita) { this.capacita = capacita; }
-    
-    public String getTipoRAM() { return tipo; }
-    public void setTipoRAM(String tipo) { this.tipo = tipo; }
-    
-    public int getFrequenza() { return frequenza; }
-    public void setFrequenza(int frequenza) { this.frequenza = frequenza; }
-    
-    public String getTiming() { return timing; }
-    public void setTiming(String timing) { this.timing = timing; }
-    
-    public int getNumeroModuli() { return numeroModuli; }
-    public void setNumeroModuli(int numeroModuli) { this.numeroModuli = numeroModuli; }
+    public RAM(String nome, String descrizione, double prezzo, String marca, int quantita, String immagine, Double sconto,
+               String tipo, int dimensioneGB, int frequenzaMHz) {
+        super(nome, descrizione, prezzo, marca, quantita, immagine, sconto, CategoriaHardware.RAM);
+        this.tipo = tipo;
+        this.dimensioneGB = dimensioneGB;
+        this.frequenzaMHz = frequenzaMHz;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
+
+    public int getDimensioneGB() {
+        return dimensioneGB;
+    }
+
+    public void setDimensioneGB(int dimensioneGB) {
+        this.dimensioneGB = dimensioneGB;
+    }
+
+    public int getFrequenzaMHz() {
+        return frequenzaMHz;
+    }
+
+    public void setFrequenzaMHz(int frequenzaMHz) {
+        this.frequenzaMHz = frequenzaMHz;
+    }
 }

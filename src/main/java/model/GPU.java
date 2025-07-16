@@ -1,42 +1,32 @@
 package model;
 
-// GPU.java
-public class GPU extends Prodotto {
-    private int memoriaVRAM;
-    private String tipoMemoria;
-    private double frequenzaBase;
-    private double frequenzaBoost;
-    private int numeroCuda;
+public class GPU extends Hardware {
+    private int vram;
+    private int numeroCore;
 
-    public GPU() {}
-
-    public GPU(String nome, String descrizione, double prezzo, String marca,
-               int quantitaDisponibile, String immagine, int memoriaVRAM,
-               String tipoMemoria, double frequenzaBase, double frequenzaBoost, int numeroCuda) {
-        super(nome, descrizione, prezzo, marca, quantitaDisponibile, immagine);
-        this.memoriaVRAM = memoriaVRAM;
-        this.tipoMemoria = tipoMemoria;
-        this.frequenzaBase = frequenzaBase;
-        this.frequenzaBoost = frequenzaBoost;
-        this.numeroCuda = numeroCuda;
+    public GPU(){
+        super();
+    }
+    public GPU(String nome, String descrizione, double prezzo, String marca, int quantita, String immagine, Double sconto,
+               int vram, int numeroCore) {
+        super(nome, descrizione, prezzo, marca, quantita, immagine, sconto, CategoriaHardware.GPU);
+        this.vram = vram;
+        this.numeroCore = numeroCore;
     }
 
-    @Override
-    public String getTipo() { return "GPU"; }
+    public int getVram() {
+        return vram;
+    }
 
-    // Getters e Setters specifici
-    public int getMemoriaVRAM() { return memoriaVRAM; }
-    public void setMemoriaVRAM(int memoriaVRAM) { this.memoriaVRAM = memoriaVRAM; }
+    public void setVram(int vram) {
+        this.vram = vram;
+    }
 
-    public String getTipoMemoria() { return tipoMemoria; }
-    public void setTipoMemoria(String tipoMemoria) { this.tipoMemoria = tipoMemoria; }
+    public int getNumeroCore() {
+        return numeroCore;
+    }
 
-    public double getFrequenzaBase() { return frequenzaBase; }
-    public void setFrequenzaBase(double frequenzaBase) { this.frequenzaBase = frequenzaBase; }
-
-    public double getFrequenzaBoost() { return frequenzaBoost; }
-    public void setFrequenzaBoost(double frequenzaBoost) { this.frequenzaBoost = frequenzaBoost; }
-
-    public int getNumeroCuda() { return numeroCuda; }
-    public void setNumeroCuda(int numeroCuda) { this.numeroCuda = numeroCuda; }
+    public void setNumeroCore(int numeroCore) {
+        this.numeroCore = numeroCore;
+    }
 }

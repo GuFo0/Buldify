@@ -1,47 +1,35 @@
 package model;
 
-// SchedaMadre.java
-public class SchedaMadre extends Prodotto {
+public class SchedaMadre extends Hardware {
+    public enum Formato { E_ATX, ATX, MICRO_ATX, MINI_ATX }
+
     private String socket;
-    private String chipset;
-    private String formatoScheda;
-    private int slotRAM;
-    private int maxRAM;
-    private boolean wifiIntegrato;
+    private Formato formato;
 
-    public SchedaMadre() {}
 
-    public SchedaMadre(String nome, String descrizione, double prezzo, String marca,
-                       int quantitaDisponibile, String immagine, String socket, String chipset,
-                       String formatoScheda, int slotRAM, int maxRAM, boolean wifiIntegrato) {
-        super(nome, descrizione, prezzo, marca, quantitaDisponibile, immagine);
+    public SchedaMadre() {
+        super();
+    }
+    public SchedaMadre(String nome, String descrizione, double prezzo, String marca, int quantita, String immagine, Double sconto,
+                       String socket, Formato formato) {
+        super(nome, descrizione, prezzo, marca, quantita, immagine, sconto, CategoriaHardware.SchedaMadre);
         this.socket = socket;
-        this.chipset = chipset;
-        this.formatoScheda = formatoScheda;
-        this.slotRAM = slotRAM;
-        this.maxRAM = maxRAM;
-        this.wifiIntegrato = wifiIntegrato;
+        this.formato = formato;
     }
 
-    @Override
-    public String getTipo() { return "SchedaMadre"; }
+    public String getSocket() {
+        return socket;
+    }
 
-    // Getters e Setters specifici
-    public String getSocket() { return socket; }
-    public void setSocket(String socket) { this.socket = socket; }
+    public void setSocket(String socket) {
+        this.socket = socket;
+    }
 
-    public String getChipset() { return chipset; }
-    public void setChipset(String chipset) { this.chipset = chipset; }
+    public Formato getFormato() {
+        return formato;
+    }
 
-    public String getFormatoScheda() { return formatoScheda; }
-    public void setFormatoScheda(String formatoScheda) { this.formatoScheda = formatoScheda; }
-
-    public int getSlotRAM() { return slotRAM; }
-    public void setSlotRAM(int slotRAM) { this.slotRAM = slotRAM; }
-
-    public int getMaxRAM() { return maxRAM; }
-    public void setMaxRAM(int maxRAM) { this.maxRAM = maxRAM; }
-
-    public boolean isWifiIntegrato() { return wifiIntegrato; }
-    public void setWifiIntegrato(boolean wifiIntegrato) { this.wifiIntegrato = wifiIntegrato; }
+    public void setFormato(Formato formato) {
+        this.formato = formato;
+    }
 }

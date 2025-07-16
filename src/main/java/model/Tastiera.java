@@ -1,37 +1,32 @@
 package model;
 
-// Tastiera.java
 public class Tastiera extends Periferica {
-    private String tipoSwitch;
-    private boolean meccanica;
-    private boolean retroilluminata;
-    private String layout;
-    
-    public Tastiera() {}
-    
-    public Tastiera(String nome, String descrizione, double prezzo, String marca, 
-                    int quantitaDisponibile, String immagine, String connettivita, 
-                    String tipoSwitch, boolean meccanica, boolean retroilluminata, String layout) {
-        super(nome, descrizione, prezzo, marca, quantitaDisponibile, immagine, connettivita);
-        this.tipoSwitch = tipoSwitch;
-        this.meccanica = meccanica;
-        this.retroilluminata = retroilluminata;
-        this.layout = layout;
+    private String taglia;
+    private String tipo;
+
+    public Tastiera(){
+        super();
     }
-    
-    @Override
-    public String getTipo() { return "Tastiera"; }
-    
-    // Getters e Setters specifici
-    public String getTipoSwitch() { return tipoSwitch; }
-    public void setTipoSwitch(String tipoSwitch) { this.tipoSwitch = tipoSwitch; }
-    
-    public boolean isMeccanica() { return meccanica; }
-    public void setMeccanica(boolean meccanica) { this.meccanica = meccanica; }
-    
-    public boolean isRetroilluminata() { return retroilluminata; }
-    public void setRetroilluminata(boolean retroilluminata) { this.retroilluminata = retroilluminata; }
-    
-    public String getLayout() { return layout; }
-    public void setLayout(String layout) { this.layout = layout; }
+    public Tastiera(String nome, String descrizione, double prezzo, String marca, int quantita, String immagine, double sconto,
+                    String taglia, String tipo) {
+        super(nome, descrizione, prezzo, marca, quantita, immagine, sconto, CategoriaPeriferica.Tastiera);
+        this.taglia = taglia;
+        this.tipo = tipo;
+    }
+
+    public String getTaglia() {
+        return taglia;
+    }
+
+    public void setTaglia(String taglia) {
+        this.taglia = taglia;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
 }
