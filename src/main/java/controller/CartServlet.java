@@ -107,7 +107,7 @@ public class CartServlet extends HttpServlet {
     private void saveCartToCookies(HttpServletResponse resp, Map<Integer, Integer> cartMap) {
         String cookieValue = cartMap.entrySet().stream()
                 .map(entry -> entry.getKey() + ":" + entry.getValue())
-                .collect(Collectors.joining(","));
+                .collect(Collectors.joining("."));
 
         Cookie cookie = new Cookie(CART_COOKIE_NAME, cookieValue);
         cookie.setPath("/"); // Make cookie available for the whole application
@@ -119,7 +119,7 @@ public class CartServlet extends HttpServlet {
         Map<Integer, Integer> cartMap = new HashMap<>();
         if (value == null || value.isEmpty()) return cartMap;
 
-        String[] items = value.split(",");
+        String[] items = value.split("\\.");
         for (String item : items) {
             String[] parts = item.split(":");
             if (parts.length == 2) {

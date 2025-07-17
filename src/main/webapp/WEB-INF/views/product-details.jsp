@@ -10,7 +10,7 @@
 
 <div class="product-details-container">
     <div class="product-details-image">
-        <img src="${pageContext.request.contextPath}/static/images/placeholder.png" alt="<%= product.getNome() %>">
+        <img src="${pageContext.request.contextPath}/static/<%= product.getImmaginePath() %>" alt="<%= product.getNome() %>">
     </div>
     <div class="product-details-info">
         <h1><%= product.getNome() %></h1>

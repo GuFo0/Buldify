@@ -17,7 +17,7 @@
     %>
         <div class="product-card">
             <a href="product-details?id=<%= product.getProdottoID() %>">
-                <img src="${pageContext.request.contextPath}/static/images/placeholder.png" alt="<%= product.getNome() %>">
+                <img src="${pageContext.request.contextPath}/static/<%= product.getImmaginePath() %>" alt="<%= product.getNome() %>">
                 <h3><%= product.getNome() %></h3>
             </a>
             <p class="price"><%= currencyFormatter.format(product.getPrezzo()) %></p>
