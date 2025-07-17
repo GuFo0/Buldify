@@ -15,7 +15,7 @@
 </head>
 <body>
 
-<%-- Header dall'HTML originale --%>
+<%-- Header dall'HTML originale ciao guglie--%>
 <header class="top-bar">
     <a href="index.html" class="brand-name">NOME</a>
     <div class="top-icons">
