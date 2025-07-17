@@ -9,73 +9,86 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Configuratore PC</title>
-    <%-- Il link al CSS rimane qui --%>
+    <title>Buildify - Home</title>
+
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<%-- Header dall'HTML originale ciao guglie--%>
 <header class="top-bar">
     <a href="index.html" class="brand-name">NOME</a>
     <div class="top-icons">
-        <a href="carello.html"><img src="cart-icon.svg" alt="Carrello" class="icon"></a>
-        <a href="login.html"><img src="user-icon.svg" alt="Profilo" class="icon"></a>
+        <a href="carello.html" class="header-link">Carrello</a>
+        <a href="login.html" class="header-link">Profilo</a>
         <div class="logo-box">LOGO</div>
     </div>
 </header>
 
-<%-- Barra di navigazione dall'HTML originale --%>
 <nav class="main-nav">
-    <a href="index.html" class="nav-btn active">Home</a>
-    <a href="configuratore.html" class="nav-btn">Configuratore</a>
-    <a href="configurazioni.html" class="nav-btn">Configurazioni</a>
-    <a href="articoli.html" class="nav-btn">Componenti</a>
-    <a href="offer.html" class="nav-btn">Offerte</a>
-    <a href="assistenza.html" class="nav-btn">Assistenza</a>
+    <div class="page-container">
+        <a href="index.html" class="nav-btn active">Home</a>
+        <a href="configuratore.html" class="nav-btn">Configuratore</a>
+        <a href="configurazioni.html" class="nav-btn">Configurazioni</a>
+        <a href="articoli.html" class="nav-btn">Componenti</a>
+        <a href="offer.html" class="nav-btn">Offerte</a>
+        <a href="assistenza.html" class="nav-btn">Assistenza</a>
+    </div>
 </nav>
 
-<main class="main-content">
-    <%-- Contenuto dinamico dalla JSP originale --%>
-    <h1>Benvenuto su Buildify!</h1>
-    <p>Il posto migliore per trovare componenti e costruire il PC dei tuoi sogni.</p>
+<div class="page-container">
+    <main class="main-content">
 
-    <h2>Prodotti in Evidenza</h2>
-    <div class="product-grid">
-        <%
-            // Logica Java per visualizzare i prodotti
-            List<Prodotto> featuredProducts = (List<Prodotto>) request.getAttribute("featuredProducts");
-            NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance(Locale.ITALY);
-            if (featuredProducts != null && !featuredProducts.isEmpty()) {
-                for (Prodotto product : featuredProducts) {
-        %>
-        <div class="product-card">
-            <a href="product-details?id=<%= product.getProdottoID() %>">
-                <%-- Percorso immagine corretto usando JSTL/EL se possibile, altrimenti questo va bene --%>
-                <img src="${pageContext.request.contextPath}/static/<%= product.getImmaginePath() %>" alt="<%= product.getNome() %>">
-                <h3><%= product.getNome() %></h3>
-            </a>
-            <p class="price"><%= currencyFormatter.format(product.getPrezzo()) %></p>
-        </div>
-        <%
-            }
-        } else {
-        %>
-        <p>Nessun prodotto in evidenza al momento.</p>
-        <%
-            }
-        %>
-    </div>
-</main>
+        <section class="welcome-section">
+            <h1>Benvenuto su Buildify!</h1>
+            <p>Il posto migliore per trovare componenti e costruire il PC dei tuoi sogni.</p>
+        </section>
 
-<%--
-    Ho rimosso gli include a header.jspf e footer.jspf perché l'header è stato inserito
-    staticamente dall'HTML. Se hai un footer comune, puoi inserire qui la riga:
-    <%@ include file="footer.jspf" %>
-    Altrimenti, puoi aggiungere un tag <footer> statico.
---%>
+        <section class="featured-products-section">
+            <h2>Prodotti in Evidenza</h2>
+
+            <div class="product-grid">
+                <%
+                    // Logica Java per recuperare e visualizzare i prodotti
+                    List<Prodotto> featuredProducts = (List<Prodotto>) request.getAttribute("featuredProducts");
+                    NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance(Locale.ITALY);
+
+                    // Controlla se la lista di prodotti esiste e non è vuota
+                    if (featuredProducts != null && !featuredProducts.isEmpty()) {
+                        for (Prodotto product : featuredProducts) {
+                %>
+                <div class="product-card">
+                    <a href="product-details?id=<%= product.getProdottoID() %>">
+                        <div class="image-container">
+                            <img src="${pageContext.request.contextPath}/static/<%= product.getImmaginePath() %>" alt="<%= product.getNome() %>">
+                        </div>
+                        <div class="product-info">
+                            <h3><%= product.getNome() %></h3>
+                            <p class="price"><%= currencyFormatter.format(product.getPrezzo()) %></p>
+                        </div>
+                    </a>
+                </div>
+                <%
+                    }
+                } else {
+                    // Messaggio mostrato se non ci sono prodotti
+                %>
+                <p>Nessun prodotto in evidenza al momento. Torna a trovarci presto!</p>
+                <%
+                    }
+                %>
+            </div>
+        </section>
+
+    </main>
+</div>
+
 <footer class="main-footer">
     <p>&copy; 2025 NOME AZIENDA - Tutti i diritti riservati.</p>
+    <div class="footer-links">
+        <a href="carello.html" class="header-link">Carrello</a>
+        <a href="login.html" class="header-link">Profilo</a>
+        <div class="logo-box">LOGO</div>
+    </div>
 </footer>
 
 </body>
