@@ -1,5 +1,6 @@
 package controller;
 
+import model.bean.Carrello;
 import model.bean.Cliente;
 import model.dao.ClienteDAO;
 
@@ -10,6 +11,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import model.daointerface.CarrelloManager;
+
 import java.io.IOException;
 
 @WebServlet("/auth")
@@ -40,10 +43,16 @@ public class AuthServlet extends HttpServlet {
             // This is a simplified example.
             Cliente cliente = clienteDAO.doRetrieveByEmailAndPassword(req.getParameter("email"), req.getParameter("password"));
 
+            // In AuthServlet.java, inside the successful login block
+
             if (cliente != null) {
-                HttpSession session = req.getSession(true); // Create session
+                HttpSession session = req.getSession(true);
                 session.setAttribute("user", cliente);
-                resp.sendRedirect(req.getContextPath() + "/"); // Redirect to home
+
+                // --- MERGE THE CART HERE ---
+                CarrelloManager.mergeGuestCartWithUserCart(session, cliente);
+
+                resp.sendRedirect(req.getContextPath() + "/");
             } else {
                 req.setAttribute("error", "Email o password non validi.");
                 RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/login.jsp");

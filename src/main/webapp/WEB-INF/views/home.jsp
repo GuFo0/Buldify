@@ -3,6 +3,7 @@
 <%@ page import="model.bean.Prodotto" %>
 <%@ page import="java.text.NumberFormat" %>
 <%@ page import="java.util.Locale" %>
+<%@ include file="header.jspf" %>
 
 <!DOCTYPE html>
 <html lang="it">
@@ -91,5 +92,6 @@
     </div>
 </footer>
 
+<%@ include file="footer.jspf" %>
 </body>
 </html>

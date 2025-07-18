@@ -11,8 +11,9 @@ public class CarrelloDAO {
 
     private Carrello extractFromResultSet(ResultSet rs) throws SQLException {
         Carrello carrello = new Carrello();
-        carrello.setCarrelloID(rs.getInt("CarrelloID"));
         carrello.setClienteID(rs.getInt("ClienteID"));
+        carrello.setProdottoID(rs.getInt("ProdottoID"));
+        carrello.setQuantita(rs.getInt("Quantita"));
         return carrello;
     }
 
@@ -30,10 +31,11 @@ public class CarrelloDAO {
         }
     }
 
-    public Carrello doRetrieveById(int carrelloID) {
+    public Carrello doRetrieveByIds(int clienteID, int prodottoID) {
         try (Connection con = ConPool.getConnection()) {
-            PreparedStatement ps = con.prepareStatement("SELECT * FROM Carrello WHERE CarrelloID=?");
-            ps.setInt(1, carrelloID);
+            PreparedStatement ps = con.prepareStatement("SELECT * FROM Carrello WHERE ClienteID = ? AND ProdottoID = ?");
+            ps.setObject(1, clienteID);
+            ps.setObject(2, prodottoID);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 return extractFromResultSet(rs);
@@ -46,19 +48,17 @@ public class CarrelloDAO {
 
     public void doSave(Carrello carrello) {
         try (Connection con = ConPool.getConnection()) {
-            // Correctly includes ClienteID
             PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO Carrello (ClienteID) VALUES(?)",
-                    Statement.RETURN_GENERATED_KEYS
+                    "INSERT INTO Carrello (ClienteID, ProdottoID, Quantita) VALUES(?, ?, ?)",
+                    Statement.NO_GENERATED_KEYS
             );
-            ps.setInt(1, carrello.getClienteID()); // The crucial parameter
+            ps.setObject(1, carrello.getClienteID());
+            ps.setObject(2, carrello.getProdottoID());
+            ps.setObject(3, carrello.getQuantita());
 
             if (ps.executeUpdate() != 1) {
                 throw new RuntimeException("INSERT error.");
             }
-            ResultSet rs = ps.getGeneratedKeys();
-            rs.next();
-            carrello.setCarrelloID(rs.getInt(1));
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -67,10 +67,11 @@ public class CarrelloDAO {
     public void doUpdate(Carrello carrello) {
         try (Connection con = ConPool.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
-                    "UPDATE Carrello SET ClienteID=? WHERE CarrelloID = ?"
+                    "UPDATE Carrello SET Quantita=? WHERE ClienteID = ? AND ProdottoID = ?"
             );
-            ps.setObject(1, carrello.getClienteID());
-            ps.setObject(2, carrello.getCarrelloID());
+            ps.setObject(1, carrello.getQuantita());
+            ps.setObject(2, carrello.getClienteID());
+            ps.setObject(3, carrello.getProdottoID());
 
             if (ps.executeUpdate() != 1) {
                 throw new RuntimeException("UPDATE error.");
@@ -80,13 +81,29 @@ public class CarrelloDAO {
         }
     }
 
-    public void doDelete(int carrelloID) {
+    public void doDelete(int clienteID, int prodottoID) {
         try (Connection con = ConPool.getConnection()) {
-            PreparedStatement ps = con.prepareStatement("DELETE FROM Carrello WHERE CarrelloID=?");
-            ps.setInt(1, carrelloID);
+            PreparedStatement ps = con.prepareStatement("DELETE FROM Carrello WHERE ClienteID = ? AND ProdottoID = ?");
+            ps.setObject(1, clienteID);
+            ps.setObject(2, prodottoID);
             if (ps.executeUpdate() != 1) {
                 throw new RuntimeException("DELETE error.");
             }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public ArrayList<Carrello> doRetrieveByClienteId(int clienteID) {
+        try (Connection con = ConPool.getConnection()) {
+            PreparedStatement ps = con.prepareStatement("SELECT * FROM Carrello WHERE ClienteID=?");
+            ps.setInt(1, clienteID);
+            ResultSet rs = ps.executeQuery();
+            ArrayList<Carrello> list = new ArrayList<>();
+            while (rs.next()) {
+                list.add(extractFromResultSet(rs));
+            }
+            return list;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

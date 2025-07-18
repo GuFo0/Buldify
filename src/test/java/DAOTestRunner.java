@@ -22,7 +22,6 @@ public class DAOTestRunner {
     private final MouseDAO mouseDAO = new MouseDAO();
     private final BuildPrivataDAO buildPrivataDAO = new BuildPrivataDAO();
     private final BuildPubblicaDAO buildPubblicaDAO = new BuildPubblicaDAO();
-    private final PresenzaDAO presenzaDAO = new PresenzaDAO();
     private final AcquistoDAO acquistoDAO = new AcquistoDAO();
 
     // The new creator utility for setting up tests
@@ -52,7 +51,7 @@ public class DAOTestRunner {
         if (runner.runTest("testProdottoAndSpecializationsLifecycle", runner::testProdottoAndSpecializationsLifecycle))
             passed++;
         else failed++;
-        if (runner.runTest("testCarrelloAndPresenzaLifecycle", runner::testCarrelloAndPresenzaLifecycle)) passed++;
+        if (runner.runTest("testCarrelloLifecycle", runner::testCarrelloLifecycle)) passed++;
         else failed++;
         if (runner.runTest("testOrdineAndAcquistoLifecycle", runner::testOrdineAndAcquistoLifecycle)) passed++;
         else failed++;
@@ -141,35 +140,47 @@ public class DAOTestRunner {
         assertNull(prodottoDAO.doRetrieveById(perifericaId), "Periferica prodotto should be deleted.");
     }
 
-    public void testCarrelloAndPresenzaLifecycle() {
+    // In DAOTestRunner.java
+
+// You can rename this method for clarity if you wish
+    public void testCarrelloLifecycle() {
         // ARRANGE: Create dependencies
         Cliente cliente = new Cliente("CarrelloNome", "CarrelloCognome", "carrello." + System.nanoTime() + "@example.com", "111222333", "hash", "Via Carrello 1", "54321");
         clienteDAO.doSave(cliente);
-        // Use the creator for the product
-        Prodotto prodotto = leafTableCreator.createRam("Test RAM", "RAM per carrello", 50.0, "TestBrand", 100, 0, "/img/ram.jpg", "DDR4", 16, 3200);
-
+        Prodotto prodotto = leafTableCreator.createRam("Test RAM", "RAM per test carrello", 50.0, "TestBrand", 100, 0, "/img/ram.jpg", "DDR4", 16, 3200);
+    
         // ACT & ASSERT
+    
+        // 1. Create and Save Carrello (the cart item)
         Carrello carrello = new Carrello();
-        carrello.setClienteID(cliente.getClienteID());
+        carrello.setClienteID(cliente.getClienteID()); // Use ClienteID directly
+        carrello.setProdottoID(prodotto.getProdottoID());
+        carrello.setQuantita(2);
         carrelloDAO.doSave(carrello);
-        assertTrue(carrello.getCarrelloID() > 0, "Carrello ID should be positive.");
-
-        Presenza presenza = new Presenza();
-        presenza.setCarrelloID(carrello.getCarrelloID());
-        presenza.setProdottoID(prodotto.getProdottoID());
-        presenza.setQuantita(2);
-        presenzaDAO.doSave(presenza);
-        Presenza retrievedPresenza = presenzaDAO.doRetrieveByIds(carrello.getCarrelloID(), prodotto.getProdottoID());
-        assertNotNull(retrievedPresenza, "Retrieved presenza should not be null.");
-
+    
+        // 2. Retrieve Carrello by composite ID
+        Carrello retrievedCarrello = carrelloDAO.doRetrieveByIds(cliente.getClienteID(), prodotto.getProdottoID());
+        assertNotNull(retrievedCarrello, "Retrieved carrello should not be null.");
+        assertEquals(2, retrievedCarrello.getQuantita(), "Carrello quantita mismatch.");
+    
+        // 3. Update Carrello
+        retrievedCarrello.setQuantita(5);
+        carrelloDAO.doUpdate(retrievedCarrello);
+        Carrello updatedCarrello = carrelloDAO.doRetrieveByIds(cliente.getClienteID(), prodotto.getProdottoID());
+        assertEquals(5, updatedCarrello.getQuantita(), "Carrello quantita was not updated.");
+    
         // CLEANUP
-        presenzaDAO.doDelete(carrello.getCarrelloID(), prodotto.getProdottoID());
-        carrelloDAO.doDelete(carrello.getCarrelloID());
+        // Delete the Carrello item
+        carrelloDAO.doDelete(cliente.getClienteID(), prodotto.getProdottoID());
+    
+        // Delete the dependencies
         clienteDAO.doDelete(cliente.getClienteID());
         // Must also clean up the product and its specializations
         ramDAO.doDelete(prodotto.getProdottoID());
         hardwareDAO.doDelete(prodotto.getProdottoID());
         prodottoDAO.doDelete(prodotto.getProdottoID());
+    
+        assertNull(carrelloDAO.doRetrieveByIds(cliente.getClienteID(), prodotto.getProdottoID()), "Carrello should be deleted.");
     }
 
     public void testOrdineAndAcquistoLifecycle() {

@@ -18,7 +18,7 @@ public class DBPopulator {
     private final BuildPrivataDAO buildPrivataDAO = new BuildPrivataDAO();
     private final BuildPubblicaDAO buildPubblicaDAO = new BuildPubblicaDAO();
     private final CostruzioneDAO costruzioneDAO = new CostruzioneDAO();
-    private final PresenzaDAO presenzaDAO = new PresenzaDAO();
+    private final CarrelloDAO presenzaDAO = new CarrelloDAO();
     private final AcquistoDAO acquistoDAO = new AcquistoDAO();
 
     // The new creator utility
@@ -39,7 +39,7 @@ public class DBPopulator {
         clearDatabase();
         populateClienti();
         populateProdotti(); // This method is now refactored
-        populateCarrelliEPresenze();
+        populateCarrelli();
         populateOrdiniEAcquisti();
         populateBuilds();
     }
@@ -51,13 +51,12 @@ public class DBPopulator {
             var stmt = con.createStatement();
             stmt.execute("SET FOREIGN_KEY_CHECKS = 0;");
             stmt.addBatch("TRUNCATE TABLE Acquisto;");
-            stmt.addBatch("TRUNCATE TABLE Presenza;");
+            stmt.addBatch("TRUNCATE TABLE Carrello;");
             stmt.addBatch("TRUNCATE TABLE Costruzione;");
             stmt.addBatch("TRUNCATE TABLE BuildPrivata;");
             stmt.addBatch("TRUNCATE TABLE BuildPubblica;");
             stmt.addBatch("TRUNCATE TABLE Build;");
             stmt.addBatch("TRUNCATE TABLE Ordine;");
-            stmt.addBatch("TRUNCATE TABLE Carrello;");
             stmt.addBatch("TRUNCATE TABLE Cliente;");
             stmt.addBatch("TRUNCATE TABLE CPU;");
             stmt.addBatch("TRUNCATE TABLE GPU;");
@@ -124,26 +123,31 @@ public class DBPopulator {
         System.out.println("Done.");
     }
 
-    private void populateCarrelliEPresenze() {
-        // ... (This method remains unchanged)
-        System.out.print("Populating Carrelli and Presenze... ");
-        for (Cliente cliente : createdClienti) {
-            Carrello carrello = new Carrello();
-            carrello.setClienteID(cliente.getClienteID());
-            carrelloDAO.doSave(carrello);
-            for (int i = 0; i < random.nextInt(2) + 1; i++) {
-                Prodotto p = createdProdotti.get(random.nextInt(createdProdotti.size()));
-                Presenza presenza = new Presenza();
-                presenza.setCarrelloID(carrello.getCarrelloID());
-                presenza.setProdottoID(p.getProdottoID());
-                presenza.setQuantita(1);
-                try {
-                    presenzaDAO.doSave(presenza);
-                } catch (RuntimeException e) { /* ignore duplicate */ }
+    private void populateCarrelli() {
+    System.out.print("Populating Carrelli (DB Carts)... ");
+    for (Cliente cliente : createdClienti) {
+        // NO MORE Carrello object needed!
+
+        // Add 1 or 2 random items to each user's cart (Carrello table)
+        for (int i = 0; i < random.nextInt(2) + 1; i++) {
+            Prodotto p = createdProdotti.get(random.nextInt(createdProdotti.size()));
+
+            Carrello presenza = new Carrello();
+            // Use ClienteID directly
+            presenza.setClienteID(cliente.getClienteID());
+            presenza.setProdottoID(p.getProdottoID());
+            presenza.setQuantita(1);
+
+            // Use a try-catch in case we randomly pick the same product twice for the same cart
+            try {
+                presenzaDAO.doSave(presenza);
+            } catch (RuntimeException e) {
+                // Ignore duplicate key error, just means we tried to add the same product twice
             }
         }
-        System.out.println("Done.");
     }
+    System.out.println("Done.");
+}
 
     private void populateOrdiniEAcquisti() {
         // ... (This method remains unchanged)
