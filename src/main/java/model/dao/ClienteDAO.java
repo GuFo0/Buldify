@@ -124,4 +124,19 @@ public class ClienteDAO {
         }
     }
 
+    // In ClienteDAO.java
+
+    public Cliente doRetrieveByEmail(String email) {
+        try (Connection con = ConPool.getConnection()) {
+            PreparedStatement ps = con.prepareStatement("SELECT * FROM Cliente WHERE Email = ?");
+            ps.setString(1, email);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return extractFromResultSet(rs); // Use your existing helper
+            }
+            return null;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
