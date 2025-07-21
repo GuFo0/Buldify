@@ -13,7 +13,7 @@ public class CostruzioneDAO {
      * Extracts a Costruzione object from a ResultSet.
      * Uses getObject() for nullable Integer fields to correctly handle SQL NULLs.
      */
-    private Costruzione extractFromResultSet(ResultSet rs) throws SQLException {
+    Costruzione extractFromResultSet(ResultSet rs) throws SQLException {
         Costruzione costruzione = new Costruzione();
         costruzione.setBuildID(rs.getInt("BuildID"));
         costruzione.setCpuID(rs.getInt("CpuID"));

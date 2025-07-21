@@ -1,5 +1,7 @@
 package model.dao;
 
+import model.bean.Hardware;
+import model.bean.Periferica;
 import model.bean.Prodotto;
 import util.ConPool;
 
@@ -187,4 +189,56 @@ public List<Prodotto> doRetrieveByCategories(Map<String, List<String>> categorie
 
     return products;
 }
+
+    /**
+     * Retrieves all products belonging to a specific hardware category (e.g., all CPUs).
+     * @param category The CategoriaHardware enum value.
+     * @return A list of products.
+     */
+    public List<Prodotto> doRetrieveByHardwareCategory(Hardware.CategoriaHardware category) {
+        List<Prodotto> products = new ArrayList<>();
+        String query = "SELECT p.* FROM Prodotto p JOIN Hardware h ON p.ProdottoID = h.HardwareID " +
+                "WHERE h.CategoriaHardware = ?";
+
+        try (Connection con = ConPool.getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setString(1, category.name());
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                products.add(extractFromResultSet(rs)); // Use your existing helper
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return products;
+    }
+
+     /**
+     * Retrieves all products belonging to a specific hardware category (e.g., all CPUs).
+     * @param category The CategoriaPeriferica enum value.
+     * @return A list of products.
+     */
+    public List<Prodotto> doRetrieveByPerifericaCategory(Periferica.CategoriaPeriferica category) {
+        List<Prodotto> products = new ArrayList<>();
+        String query = "SELECT p.* FROM Prodotto p JOIN Periferica h ON p.ProdottoID = h.PerifericaID " +
+                "WHERE h.CategoriaPeriferica = ?";
+
+        try (Connection con = ConPool.getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setString(1, category.name());
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                products.add(extractFromResultSet(rs)); // Use your existing helper
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return products;
+    }
+
+
 }
