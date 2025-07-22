@@ -10,29 +10,51 @@
     <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/static/img/favicon.ico">
 </head>
 <body>
+<!-- Top Bar -->
+<div class="top-bar">
+    <div class="brand">
+        <div class="brand-icon">B</div>
+        <a href="${pageContext.request.contextPath}/" class="brand-name">Buildify</a>
+    </div>
 
-<header>
-    <a href="${pageContext.request.contextPath}/" class="logo">Buildify</a>
-    <nav>
-        <ul>
-            <li><a href="${pageContext.request.contextPath}/">Home</a></li>
-            <li><a href="${pageContext.request.contextPath}/products">Prodotti</a></li>
-            <li><a href="#">PC Builder</a></li>
+    <div class="top-icons">
+        <%-- Check if user is logged in --%>
+        <% if (session.getAttribute("user") == null) { %>
+        <%-- User is a guest --%>
+        <a href="${pageContext.request.contextPath}/cart" class="header-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            Carrello
+        </a>
+        <a href="${pageContext.request.contextPath}/auth" class="login-btn">Login</a>
+        <% } else { %>
+        <%-- User is logged in --%>
+        <% Cliente user = (Cliente) session.getAttribute("user"); %>
+        <a href="${pageContext.request.contextPath}/account" class="user-greeting">
+            <div class="user-avatar"><%= user.getNome().substring(0, 1) %></div>
+            <span>Benvenuto, <%= user.getNome() %></span>
+        </a>
+        <a href="${pageContext.request.contextPath}/cart" class="header-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            Carrello
+        </a>
+        <a href="${pageContext.request.contextPath}/auth?action=logout" class="login-btn">Logout</a>
+        <% } %>
+    </div>
+</div>
 
-            <%-- Check if user is logged in --%>
-            <% if (session.getAttribute("user") == null) { %>
-                <%-- User is a guest --%>
-                <li><a href="${pageContext.request.contextPath}/cart">Carrello</a></li>
-                <li><a href="${pageContext.request.contextPath}/auth" class="button">Login</a></li>
-            <% } else { %>
-                <%-- User is logged in --%>
-                <% Cliente user = (Cliente) session.getAttribute("user"); %>
-                <li><a href="${pageContext.request.contextPath}/account">Benvenuto, <%= user.getNome() %></a></li>
-                <li><a href="${pageContext.request.contextPath}/cart">Carrello</a></li>
-                <li><a href="${pageContext.request.contextPath}/auth?action=logout">Logout</a></li>
-            <% } %>
-        </ul>
-    </nav>
-</header>
+<!-- Main Navigation -->
+<nav class="main-nav">
+    <a href="${pageContext.request.contextPath}/" class="nav-btn active">Home</a>
+    <a href="${pageContext.request.contextPath}/products" class="nav-btn">Prodotti</a>
+    <a href="${pageContext.request.contextPath}/build/create" class="nav-btn">PC Builder</a>
+</nav>
 
 <main class="container">
