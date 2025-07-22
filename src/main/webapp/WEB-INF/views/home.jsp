@@ -11,87 +11,110 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Buildify - Home</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css" />
+    <style>
+        /* Stili temporanei da spostare in CSS */
+        .hero-section {
+            padding: 5rem 0;
+            background: linear-gradient(135deg, var(--violet-700), var(--violet-900));
+            text-align: center;
+            margin-bottom: 3rem;
+            border-radius: 0 0 20px 20px;
+        }
 
-    <link rel="stylesheet" href="style.css" />
+        .hero-section h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .hero-section p {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .no-products-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px dashed var(--violet-500);
+            color: var(--text-secondary);
+        }
+    </style>
 </head>
 <body>
-
-<header class="top-bar">
-    <a href="index.html" class="brand-name">NOME</a>
-    <div class="top-icons">
-        <a href="carello.html" class="header-link">Carrello</a>
-        <a href="login.html" class="header-link">Profilo</a>
-        <div class="logo-box">LOGO</div>
-    </div>
-</header>
-
-<nav class="main-nav">
-    <div class="page-container">
-        <a href="index.html" class="nav-btn active">Home</a>
-        <a href="configuratore.html" class="nav-btn">Configuratore</a>
-        <a href="configurazioni.html" class="nav-btn">Configurazioni</a>
-        <a href="articoli.html" class="nav-btn">Componenti</a>
-        <a href="offer.html" class="nav-btn">Offerte</a>
-        <a href="assistenza.html" class="nav-btn">Assistenza</a>
-    </div>
-</nav>
-
 <div class="page-container">
-    <main class="main-content">
-
-        <section class="welcome-section">
-            <h1>Benvenuto su Buildify!</h1>
+    <!-- Sezione Hero con effetto gradiente -->
+    <section class="hero-section">
+        <div class="welcome-content">
+            <h1 class="glow">Benvenuto su Buildify!</h1>
             <p>Il posto migliore per trovare componenti e costruire il PC dei tuoi sogni.</p>
-        </section>
+            <div class="hero-cta" style="margin-top: 2rem;">
+                <a href="#featured-products" class="btn">Scopri i prodotti</a>
+                <a href="${pageContext.request.contextPath}/catalogo" class="btn btn-outline">Esplora catalogo</a>
+            </div>
+        </div>
+    </section>
 
-        <section class="featured-products-section">
-            <h2>Prodotti in Evidenza</h2>
+    <main class="main-content">
+        <!-- Sezione Prodotti in Evidenza -->
+        <section id="featured-products" class="featured-products-section">
+            <div class="section-header">
+                <h2 class="section-title">Prodotti in Evidenza</h2>
+                <a href="${pageContext.request.contextPath}/catalogo" class="btn btn-outline">Vedi tutti</a>
+            </div>
 
             <div class="product-grid">
                 <%
-                    // Logica Java per recuperare e visualizzare i prodotti
                     List<Prodotto> featuredProducts = (List<Prodotto>) request.getAttribute("featuredProducts");
                     NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance(Locale.ITALY);
 
-                    // Controlla se la lista di prodotti esiste e non è vuota
                     if (featuredProducts != null && !featuredProducts.isEmpty()) {
                         for (Prodotto product : featuredProducts) {
                 %>
                 <div class="product-card">
-                    <a href="product-details?id=<%= product.getProdottoID() %>">
-                        <div class="image-container">
-                            <img src="${pageContext.request.contextPath}/static/<%= product.getImmaginePath() %>" alt="<%= product.getNome() %>">
+                    <!-- Badge "In Evidenza" -->
+                    <span class="product-badge">IN EVIDENZA</span>
+
+                    <a href="${pageContext.request.contextPath}/product-details?id=<%= product.getProdottoID() %>">
+                        <div class="product-image">
+                            <img src="${pageContext.request.contextPath}/static/<%= product.getImmaginePath() %>"
+                                 alt="<%= product.getNome() %>"
+                                 loading="lazy">
                         </div>
                         <div class="product-info">
-                            <h3><%= product.getNome() %></h3>
-                            <p class="price"><%= currencyFormatter.format(product.getPrezzo()) %></p>
+                            <h3 class="product-title"><%= product.getNome() %></h3>
+                            <div class="product-price">
+                                <span class="price"><%= currencyFormatter.format(product.getPrezzo()) %></span>
+                                <span class="btn" style="padding: 8px 16px; font-size: 0.9rem;">Dettagli</span>
+                            </div>
                         </div>
                     </a>
                 </div>
                 <%
                     }
                 } else {
-                    // Messaggio mostrato se non ci sono prodotti
                 %>
-                <p>Nessun prodotto in evidenza al momento. Torna a trovarci presto!</p>
+                <div class="no-products-message">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 1rem;">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <h3>Nessun prodotto in evidenza</h3>
+                    <p>Al momento non ci sono prodotti in evidenza. Torna a trovarci presto!</p>
+                </div>
                 <%
                     }
                 %>
             </div>
         </section>
-
     </main>
 </div>
-
-<footer class="main-footer">
-    <p>&copy; 2025 NOME AZIENDA - Tutti i diritti riservati.</p>
-    <div class="footer-links">
-        <a href="carello.html" class="header-link">Carrello</a>
-        <a href="login.html" class="header-link">Profilo</a>
-        <div class="logo-box">LOGO</div>
-    </div>
-</footer>
-
 <%@ include file="footer.jspf" %>
 </body>
 </html>
