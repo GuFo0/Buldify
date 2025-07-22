@@ -1,6 +1,7 @@
 import model.bean.*;
 import model.dao.*;
 import model.daointerface.LeafTableCreator;
+import util.PasswordUtils;
 
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -85,9 +86,9 @@ public class DBPopulator {
     private void populateClienti() {
         // ... (This method remains unchanged)
         System.out.print("Populating Clienti... ");
-        Cliente c1 = new Cliente("Mario", "Rossi", "mario.rossi@example.com", "3331234567", "hash1", "Via Roma 1", "00100");
-        Cliente c2 = new Cliente("Luigi", "Verdi", "luigi.verdi@example.com", "3347654321", "hash2", "Piazza Duomo 10", "20121");
-        Cliente c3 = new Cliente("Anna", "Bianchi", "anna.bianchi@example.com", "3351122334", "hash3", "Corso Italia 50", "50123");
+        Cliente c1 = new Cliente("Admin", "Admin", "site.admin@buildify.it", "3331234567", PasswordUtils.hashPassword("Admin1234!"), "Via Roma 1", "00100");
+        Cliente c2 = new Cliente("Luigi", "Verdi", "luigi.verdi@example.com", "3347654321", PasswordUtils.hashPassword("hash2"), "Piazza Duomo 10", "20121");
+        Cliente c3 = new Cliente("Anna", "Bianchi", "anna.bianchi@example.com", "3351122334", PasswordUtils.hashPassword("hash3"), "Corso Italia 50", "50123");
         clienteDAO.doSave(c1);
         clienteDAO.doSave(c2);
         clienteDAO.doSave(c3);

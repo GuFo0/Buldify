@@ -20,7 +20,7 @@
             <h3>${build.nome}</h3>
             <%-- TODO: Calculate and display total price --%>
             <p class="price">€1,234.56</p>
-            <a href="#" class="button">Visualizza Dettagli</a>
+            <a href="${pageContext.request.contextPath}/build/details?id=${build.buildID}" class="button">Visualizza Dettagli</a>
         </div>
     </c:forEach>
 </div>

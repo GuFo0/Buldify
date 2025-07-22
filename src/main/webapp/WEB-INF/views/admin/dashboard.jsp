@@ -20,6 +20,11 @@
         <p style="font-size: 2em; font-weight: bold;">${totalOrders}</p>
         <a href="${pageContext.request.contextPath}/admin/orders" class="button">Visualizza Ordini</a>
     </div>
+    <div class="product-card" style="flex: 1;">
+        <h3>Crea Build pubblica</h3>
+        <p style="font-size: 2em; font-weight: bold;">${totalPublicBuilds}</p>
+        <a href="${pageContext.request.contextPath}/admin/publicbuild" class="button">Visualizza Build Pubbliche</a>
+    </div>
 </div>
 
 <%@ include file="../footer.jspf" %>
