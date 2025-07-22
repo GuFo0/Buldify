@@ -24,7 +24,6 @@ public class AdminServlet extends HttpServlet {
     private final LeafTableCreator leafTableCreator = new LeafTableCreator();
 
     private final BuildDAO buildDAO = new BuildDAO();
-    private final CostruzioneDAO costruzioneDAO = new CostruzioneDAO();
     private final BuildPubblicaDAO buildPubblicaDAO = new BuildPubblicaDAO();
 
     @Override
@@ -48,7 +47,7 @@ public class AdminServlet extends HttpServlet {
                 showOrderList(req, resp);
                 break;
             case "/publicbuild":
-                showPublicBuildForm(req, resp);
+                showPublicBuilds(req, resp);
             case "/publicbuild/create":
                 showConfigurator(req, resp);
             case "/dashboard":
@@ -63,7 +62,9 @@ public class AdminServlet extends HttpServlet {
         String path = req.getPathInfo();
         if ("/products/add".equals(path)) {
             handleAddProduct(req, resp);
-        } else {
+        } else if( "/publicbuild/create".equals(path)){
+            savePublicBuild(req, resp);
+        }else {
             resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
         }
     }
@@ -134,30 +135,44 @@ public class AdminServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/admin/products");
     }
 
-    private void showPublicBuildForm(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // For now, just show all builds. Filtering logic would be added here.
-        Map<BuildPubblica, Costruzione> publicBuilds = buildPubblicaDAO.doRetrieveAllWithComponents();
+    private void showPublicBuilds(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // 1. Recupera sempre tutte le build pubbliche
+        List<Build> buildsToShow = buildDAO.doRetrieveAllPublic();
 
-        // We need to fetch the case product for each build to get the image
-        Map<Integer, Prodotto> caseImages = new HashMap<>();
-        for (Costruzione c : publicBuilds.values()) {
-            Prodotto caseProduct = prodottoDAO.doRetrieveById(c.getCasePcID());
+        // La logica per calcolare i prezzi e recuperare le immagini rimane la stessa,
+        // ma ora opera sulla lista combinata 'buildsToShow'.
+        Map<Integer, String> caseImages = new HashMap<>();
+        Map<Integer, Double> buildPrices = new HashMap<>();
+
+        for (Build build : buildsToShow) {
+            // Logica per l'immagine del case
+            Prodotto caseProduct = prodottoDAO.doRetrieveById(build.getCasePcID());
             if (caseProduct != null) {
-                caseImages.put(c.getBuildID(), caseProduct);
+                caseImages.put(build.getBuildID(), caseProduct.getImmaginePath());
             }
+
+            // Logica per il calcolo del prezzo totale
+            double totalPrice = 0;
+            totalPrice += prodottoDAO.doRetrieveById(build.getCpuID()).getPrezzo();
+            totalPrice += prodottoDAO.doRetrieveById(build.getGpuID()).getPrezzo();
+            totalPrice += prodottoDAO.doRetrieveById(build.getRamID()).getPrezzo();
+            totalPrice += prodottoDAO.doRetrieveById(build.getPsuID()).getPrezzo();
+            totalPrice += prodottoDAO.doRetrieveById(build.getSchedaMadreID()).getPrezzo();
+            totalPrice += prodottoDAO.doRetrieveById(build.getCasePcID()).getPrezzo();
+            totalPrice += prodottoDAO.doRetrieveById(build.getArchiviazioneID()).getPrezzo();
+            if (build.getMouseID() != null) totalPrice += prodottoDAO.doRetrieveById(build.getMouseID()).getPrezzo();
+            if (build.getMonitorID() != null)
+                totalPrice += prodottoDAO.doRetrieveById(build.getMonitorID()).getPrezzo();
+            // ... aggiungi altri componenti opzionali
+
+            buildPrices.put(build.getBuildID(), totalPrice);
         }
 
-        Map<Integer, String> names = new HashMap<>();
-        for (BuildPubblica b : publicBuilds.keySet()) {
-            String nome = buildDAO.doRetrieveById(b.getBuildPubblicaID()).getNome();
-            names.put(b.getBuildPubblicaID(), nome);
-        }
-
-
-        req.setAttribute("publicBuilds", publicBuilds);
+        req.setAttribute("builds", buildsToShow);
         req.setAttribute("caseImages", caseImages);
-        req.setAttribute("names", names);
-        RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/admin/public-build.jsp");
+        req.setAttribute("buildPrices", buildPrices);
+
+        RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/admin/public-builds.jsp");
         dispatcher.forward(req, resp);
     }
 
@@ -179,45 +194,42 @@ public class AdminServlet extends HttpServlet {
         dispatcher.forward(req, resp);
     }
 
-    private void saveCustomBuild(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    private void savePublicBuild(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         // 1. Create the base Build object
         Build newBuild = new Build();
         newBuild.setNome(req.getParameter("buildName"));
-        buildDAO.doSave(newBuild);
 
         // 2. Create the Costruzione object linking all components
-        Costruzione newCostruzione = new Costruzione();
-        newCostruzione.setBuildID(newBuild.getBuildID());
-        newCostruzione.setCpuID(Integer.parseInt(req.getParameter("cpu")));
-        newCostruzione.setGpuID(Integer.parseInt(req.getParameter("gpu")));
-        newCostruzione.setRamID(Integer.parseInt(req.getParameter("ram")));
-        newCostruzione.setPsuID(Integer.parseInt(req.getParameter("psu")));
-        newCostruzione.setSchedaMadreID(Integer.parseInt(req.getParameter("mobo")));
-        newCostruzione.setCasePcID(Integer.parseInt(req.getParameter("case")));
-        newCostruzione.setArchiviazioneID(Integer.parseInt(req.getParameter("storage"))); // Assuming one storage for simplicity
+        newBuild.setCpuID(Integer.parseInt(req.getParameter("cpu")));
+        newBuild.setGpuID(Integer.parseInt(req.getParameter("gpu")));
+        newBuild.setRamID(Integer.parseInt(req.getParameter("ram")));
+        newBuild.setPsuID(Integer.parseInt(req.getParameter("psu")));
+        newBuild.setSchedaMadreID(Integer.parseInt(req.getParameter("mobo")));
+        newBuild.setCasePcID(Integer.parseInt(req.getParameter("case")));
+        newBuild.setArchiviazioneID(Integer.parseInt(req.getParameter("storage"))); // Assuming one storage for simplicity
 
         // Handle optional peripherals
         String headsetId = req.getParameter("headset");
         if (headsetId != null && !headsetId.isEmpty()) {
-            newCostruzione.setCuffieID(Integer.parseInt(headsetId));
+            newBuild.setCuffieID(Integer.parseInt(headsetId));
         }
 
         String monitorId = req.getParameter("monitor");
         if (monitorId != null && !monitorId.isEmpty()) {
-            newCostruzione.setMonitorID(Integer.parseInt(monitorId));
+            newBuild.setMonitorID(Integer.parseInt(monitorId));
         }
 
         String mouseId = req.getParameter("mouse");
         if (mouseId != null && !mouseId.isEmpty()) {
-            newCostruzione.setMouseID(Integer.parseInt(mouseId));
+            newBuild.setMouseID(Integer.parseInt(mouseId));
         }
 
         String keyboardId = req.getParameter("keyboard");
         if (keyboardId != null && !keyboardId.isEmpty()) {
-            newCostruzione.setTastieraID(Integer.parseInt(keyboardId));
+            newBuild.setTastieraID(Integer.parseInt(keyboardId));
         }
 
-        costruzioneDAO.doSave(newCostruzione);
+        buildDAO.doSave(newBuild);
 
         // 3. Create the BuildPrivata record to link it to the user
         BuildPubblica buildPubblica = new BuildPubblica();

@@ -37,7 +37,7 @@
                 <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
             </c:forEach>
         </select>
-        <span class="price-display" id="price-g pu">€0.00</span>
+        <span class="price-display" id="price-gpu">€0.00</span>
     </div>
 
     <%-- RAM --%>
@@ -150,7 +150,6 @@
 
     <div class="configurator-row">
         <label for="sale">Sconto:</label>
-        <select id="sale" name="sale" class="component-select">
             <input type="number" step="0.01" id="sale" name="sale" required>
         </select>
     </div>

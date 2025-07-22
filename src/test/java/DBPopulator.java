@@ -18,7 +18,6 @@ public class DBPopulator {
     private final BuildDAO buildDAO = new BuildDAO();
     private final BuildPrivataDAO buildPrivataDAO = new BuildPrivataDAO();
     private final BuildPubblicaDAO buildPubblicaDAO = new BuildPubblicaDAO();
-    private final CostruzioneDAO costruzioneDAO = new CostruzioneDAO();
     private final CarrelloDAO presenzaDAO = new CarrelloDAO();
     private final AcquistoDAO acquistoDAO = new AcquistoDAO();
 
@@ -53,7 +52,6 @@ public class DBPopulator {
             stmt.execute("SET FOREIGN_KEY_CHECKS = 0;");
             stmt.addBatch("TRUNCATE TABLE Acquisto;");
             stmt.addBatch("TRUNCATE TABLE Carrello;");
-            stmt.addBatch("TRUNCATE TABLE Costruzione;");
             stmt.addBatch("TRUNCATE TABLE BuildPrivata;");
             stmt.addBatch("TRUNCATE TABLE BuildPubblica;");
             stmt.addBatch("TRUNCATE TABLE Build;");
@@ -187,41 +185,39 @@ public class DBPopulator {
         System.out.print("Populating Builds... ");
         Build buildPub = new Build();
         buildPub.setNome("Mid-Range Gaming Beast");
+        buildPub.setCpuID(findProduct("Ryzen").getProdottoID());
+        buildPub.setGpuID(findProduct("RTX 4070").getProdottoID());
+        buildPub.setRamID(findProduct("Vengeance").getProdottoID());
+        buildPub.setPsuID(findProduct("Seasonic").getProdottoID());
+        buildPub.setSchedaMadreID(findProduct("ROG STRIX").getProdottoID());
+        buildPub.setCasePcID(findProduct("NZXT").getProdottoID());
+        buildPub.setArchiviazioneID(findProduct("980 Pro").getProdottoID());
         buildDAO.doSave(buildPub);
+
         BuildPubblica buildPubblica = new BuildPubblica();
         buildPubblica.setBuildPubblicaID(buildPub.getBuildID());
         buildPubblica.setSconto(5.0);
         buildPubblicaDAO.doSave(buildPubblica);
-        Costruzione costrPub = new Costruzione();
-        costrPub.setBuildID(buildPub.getBuildID());
-        costrPub.setCpuID(findProduct("Ryzen").getProdottoID());
-        costrPub.setGpuID(findProduct("RTX 4070").getProdottoID());
-        costrPub.setRamID(findProduct("Vengeance").getProdottoID());
-        costrPub.setPsuID(findProduct("Seasonic").getProdottoID());
-        costrPub.setSchedaMadreID(findProduct("ROG STRIX").getProdottoID());
-        costrPub.setCasePcID(findProduct("NZXT").getProdottoID());
-        costrPub.setArchiviazioneID(findProduct("980 Pro").getProdottoID());
-        costruzioneDAO.doSave(costrPub);
+
+
         Build buildPriv = new Build();
         buildPriv.setNome("My First PC Build");
+        buildPriv.setCpuID(findProduct("Ryzen").getProdottoID());
+        buildPriv.setGpuID(findProduct("RTX 4070").getProdottoID());
+        buildPriv.setRamID(findProduct("Vengeance").getProdottoID());
+        buildPriv.setPsuID(findProduct("Seasonic").getProdottoID());
+        buildPriv.setSchedaMadreID(findProduct("ROG STRIX").getProdottoID());
+        buildPriv.setCasePcID(findProduct("NZXT").getProdottoID());
+        buildPriv.setArchiviazioneID(findProduct("980 Pro").getProdottoID());
+        buildPriv.setMouseID(findProduct("Superlight").getProdottoID());
+        buildPriv.setTastieraID(findProduct("Huntsman").getProdottoID());
+        buildPriv.setMonitorID(findProduct("UltraGear").getProdottoID());
         buildDAO.doSave(buildPriv);
+
         BuildPrivata buildPrivata = new BuildPrivata();
         buildPrivata.setBuildPrivataID(buildPriv.getBuildID());
         buildPrivata.setClienteID(createdClienti.get(0).getClienteID());
         buildPrivataDAO.doSave(buildPrivata);
-        Costruzione costrPriv = new Costruzione();
-        costrPriv.setBuildID(buildPriv.getBuildID());
-        costrPriv.setCpuID(findProduct("Ryzen").getProdottoID());
-        costrPriv.setGpuID(findProduct("RTX 4070").getProdottoID());
-        costrPriv.setRamID(findProduct("Vengeance").getProdottoID());
-        costrPriv.setPsuID(findProduct("Seasonic").getProdottoID());
-        costrPriv.setSchedaMadreID(findProduct("ROG STRIX").getProdottoID());
-        costrPriv.setCasePcID(findProduct("NZXT").getProdottoID());
-        costrPriv.setArchiviazioneID(findProduct("980 Pro").getProdottoID());
-        costrPriv.setMouseID(findProduct("Superlight").getProdottoID());
-        costrPriv.setTastieraID(findProduct("Huntsman").getProdottoID());
-        costrPriv.setMonitorID(findProduct("UltraGear").getProdottoID());
-        costruzioneDAO.doSave(costrPriv);
         System.out.println("Done.");
     }
 

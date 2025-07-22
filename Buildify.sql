@@ -50,7 +50,31 @@ CREATE TABLE Ordine (
 
 CREATE TABLE Build (
     BuildID INT PRIMARY KEY AUTO_INCREMENT,
-    Nome VARCHAR(100)
+    Nome VARCHAR(100),
+    CpuID INT NOT NULL,
+    GpuID INT NOT NULL,
+    RamID INT NOT NULL,
+    PsuID INT NOT NULL,
+    SchedaMadreID INT NOT NULL,
+    CasePcID INT NOT NULL,
+    ArchiviazioneID INT NOT NULL,
+
+    CuffieID INT,
+    MonitorID INT,
+    MouseID INT,
+    TastieraID INT,
+
+    FOREIGN KEY fk_build_cpu (CpuID) REFERENCES CPU(CpuID),
+    FOREIGN KEY fk_build_gpu (GpuID) REFERENCES GPU(GpuID),
+    FOREIGN KEY fk_build_ram (RamID) REFERENCES RAM(RamID),
+    FOREIGN KEY fk_build_psu (PsuID) REFERENCES PSU(PsuID),
+    FOREIGN KEY fk_build_scheda_madre (SchedaMadreID) REFERENCES SchedaMadre(SchedaMadreID),
+    FOREIGN KEY fk_build_case_pc (CasePcID) REFERENCES CasePC(CasePcID),
+    FOREIGN KEY fk_build_archiviazione (ArchiviazioneID) REFERENCES Archiviazione(ArchiviazioneID),
+    FOREIGN KEY fk_build_cuffie (CuffieID) REFERENCES Cuffie(CuffieID),
+    FOREIGN KEY fk_build_monitor (MonitorID) REFERENCES Monitor(MonitorID),
+    FOREIGN KEY fk_build_mouse (MouseID) REFERENCES Mouse(MouseID),
+    FOREIGN KEY fk_build_tastiera (TastieraID) REFERENCES Tastiera(TastieraID)
 );
 
 
@@ -182,38 +206,6 @@ CREATE TABLE BuildPubblica (
 );
 
 -- TABELLE DI ASSOCIAZIONE
--- Build <-> Costruzione <-> Prodotto
-CREATE TABLE Costruzione (
-    BuildID INT PRIMARY KEY,
-    CpuID INT NOT NULL,
-    GpuID INT NOT NULL,
-    RamID INT NOT NULL,
-    PsuID INT NOT NULL,
-    SchedaMadreID INT NOT NULL,
-    CasePcID INT NOT NULL,
-    ArchiviazioneID INT NOT NULL,
-
-    CuffieID INT,
-    MonitorID INT,
-    MouseID INT,
-    TastieraID INT,
-
-    FOREIGN KEY fk_costruzione_build (BuildID) REFERENCES Build(BuildID) ON DELETE CASCADE,
-    FOREIGN KEY fk_costruzione_cpu (CpuID) REFERENCES CPU(CpuID),
-    FOREIGN KEY fk_costruzione_gpu (GpuID) REFERENCES GPU(GpuID),
-    FOREIGN KEY fk_costruzione_ram (RamID) REFERENCES RAM(RamID),
-    FOREIGN KEY fk_costruzione_psu (PsuID) REFERENCES PSU(PsuID),
-    FOREIGN KEY fk_costruzione_scheda_madre (SchedaMadreID) REFERENCES SchedaMadre(SchedaMadreID),
-    FOREIGN KEY fk_costruzione_case_pc (CasePcID) REFERENCES CasePC(CasePcID),
-    FOREIGN KEY fk_costruzione_archiviazione (ArchiviazioneID) REFERENCES Archiviazione(ArchiviazioneID),
-    FOREIGN KEY fk_costruzione_cuffie (CuffieID) REFERENCES Cuffie(CuffieID),
-    FOREIGN KEY fk_costruzione_monitor (MonitorID) REFERENCES Monitor(MonitorID),
-    FOREIGN KEY fk_costruzione_mouse (MouseID) REFERENCES Mouse(MouseID),
-    FOREIGN KEY fk_costruzione_tastiera (TastieraID) REFERENCES Tastiera(TastieraID)
-);
-
-
-
 -- Ordine <-> Acquisto <-> Prodotto
 CREATE TABLE Acquisto (
     OrdineID INT,

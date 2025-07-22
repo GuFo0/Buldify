@@ -19,7 +19,8 @@
 
 <div class="build-details-container">
     <div class="build-image">
-        <img src="${pageContext.request.contextPath}/static/${caseProduct.immaginePath}" alt="Immagine del case" style="max-width: 100%; border-radius: 8px;">
+        <img src="${pageContext.request.contextPath}/static/${caseProduct.immaginePath}" alt="Immagine del case"
+             style="max-width: 100%; border-radius: 8px;">
     </div>
 
     <div class="build-info">
@@ -37,7 +38,11 @@
             <c:forEach items="${components}" var="entry">
                 <li>
                     <span class="component-name">${entry.key}:</span>
-                    <span><a href="${pageContext.request.contextPath}/product-details?id=${entry.value.prodottoID}">${entry.value.nome}</a></span>
+                    <span>
+                        <a href="${pageContext.request.contextPath}/product-details?id=${entry.value.prodottoID}">
+                                ${entry.value.nome}
+                        </a>
+                    </span>
                 </li>
             </c:forEach>
         </ul>
@@ -55,7 +60,8 @@
             <c:if test="${not empty buildPrivata && sessionScope.user.clienteID == buildPrivata.clienteID}">
                 <a href="#" class="button" style="background-color: #ffc107; color: #212529;">Modifica</a>
 
-                <form action="${pageContext.request.contextPath}/build/delete" method="post" onsubmit="return confirm('Sei sicuro di voler eliminare questa build?');">
+                <form action="${pageContext.request.contextPath}/build/delete" method="post"
+                      onsubmit="return confirm('Sei sicuro di voler eliminare questa build?');">
                     <input type="hidden" name="buildId" value="${build.buildID}">
                     <button type="submit" class="button" style="background-color: #dc3545;">Elimina</button>
                 </form>
