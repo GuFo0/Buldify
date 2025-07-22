@@ -170,15 +170,15 @@ CREATE TABLE SSD (
 CREATE TABLE BuildPrivata (
     BuildPrivataID INT PRIMARY KEY,
     ClienteID INT,
-    FOREIGN KEY fk_buildprivata_build (BuildPrivataID) REFERENCES Build(BuildID),
-    FOREIGN KEY fk_buildprivata_cliente (ClienteID) REFERENCES Cliente(ClienteID)
+    FOREIGN KEY fk_buildprivata_build (BuildPrivataID) REFERENCES Build(BuildID) ON DELETE CASCADE,
+    FOREIGN KEY fk_buildprivata_cliente (ClienteID) REFERENCES Cliente(ClienteID) ON DELETE CASCADE
 );
 
 -- Build pubblica (creata dagli admin)
 CREATE TABLE BuildPubblica (
     BuildPubblicaID INT PRIMARY KEY,
     Sconto DECIMAL(5,2),
-    FOREIGN KEY fk_buildpubblica_build (BuildPubblicaID) REFERENCES Build(BuildID)
+    FOREIGN KEY fk_buildpubblica_build (BuildPubblicaID) REFERENCES Build(BuildID) ON DELETE CASCADE
 );
 
 -- TABELLE DI ASSOCIAZIONE
@@ -198,7 +198,7 @@ CREATE TABLE Costruzione (
     MouseID INT,
     TastieraID INT,
 
-    FOREIGN KEY fk_costruzione_build (BuildID) REFERENCES Build(BuildID),
+    FOREIGN KEY fk_costruzione_build (BuildID) REFERENCES Build(BuildID) ON DELETE CASCADE,
     FOREIGN KEY fk_costruzione_cpu (CpuID) REFERENCES CPU(CpuID),
     FOREIGN KEY fk_costruzione_gpu (GpuID) REFERENCES GPU(GpuID),
     FOREIGN KEY fk_costruzione_ram (RamID) REFERENCES RAM(RamID),
