@@ -98,7 +98,7 @@ function initializeBuildsFilter(contextPath) {
                     <img src="${imageUrl}" alt="${build.nome}">
                     <h3>${build.nome}</h3>
                     <p class="price">${priceHTML}</p>
-                    <a href="${contextPath}/build/details?id=${build.buildID}" class="button">Visualizza Dettagli</a>
+                    <a href="${contextPath}/build/details?id=${build.buildID}" class="btn">Visualizza Dettagli</a>
                 </div>
             `;
             buildsGrid.insertAdjacentHTML('beforeend', buildCardHTML);

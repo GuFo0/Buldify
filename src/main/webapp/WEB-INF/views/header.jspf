@@ -6,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Buildify - Il Tuo PC Su Misura</title>
+    <%-- Assicurati che questo percorso punti al tuo file CSS unificato --%>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
     <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/static/img/favicon.ico">
 </head>
@@ -22,7 +23,7 @@
         <% if (session.getAttribute("user") == null) { %>
         <%-- User is a guest --%>
         <a href="${pageContext.request.contextPath}/cart" class="header-link">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="9" cy="21" r="1"></circle>
                 <circle cx="20" cy="21" r="1"></circle>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
@@ -38,7 +39,7 @@
             <span>Benvenuto, <%= user.getNome() %></span>
         </a>
         <a href="${pageContext.request.contextPath}/cart" class="header-link">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="9" cy="21" r="1"></circle>
                 <circle cx="20" cy="21" r="1"></circle>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
@@ -52,13 +53,15 @@
 
 <!-- Main Navigation -->
 <nav class="main-nav">
+    <%-- I bottoni rimangono a sinistra --%>
     <a href="${pageContext.request.contextPath}/" class="nav-btn active">Home</a>
     <a href="${pageContext.request.contextPath}/products" class="nav-btn">Prodotti</a>
-    <a href="${pageContext.request.contextPath}/build/create" class="nav-btn">PC Builder</a>
-    <%-- NUOVO: Contenitore per la barra di ricerca --%>
-        <div class="search-container">
-            <input type="search" id="search-bar" placeholder="Cerca prodotti..." autocomplete="off">
-        </div>
+    <a href="${pageContext.request.contextPath}/builds" class="nav-btn">PC Builder</a>
+
+    <%-- Il contenitore della ricerca verrà spostato a destra dal CSS --%>
+    <div class="search-container">
+        <input type="search" id="search-bar" placeholder="Cerca prodotti..." autocomplete="off">
+    </div>
 </nav>
 
 <main class="container">
