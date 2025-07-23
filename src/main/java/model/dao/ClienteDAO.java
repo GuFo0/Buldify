@@ -18,7 +18,7 @@ public class ClienteDAO {
         cliente.setTelefono(rs.getString("Telefono"));
         cliente.setPasswordHash(rs.getString("PasswordHash"));
         cliente.setIndirizzo(rs.getString("Indirizzo"));
-        cliente.setCAP(rs.getString("CAP"));
+        cliente.setCap(rs.getString("CAP"));
         return cliente;
     }
 
@@ -62,7 +62,7 @@ public class ClienteDAO {
             ps.setObject(4, cliente.getTelefono());
             ps.setObject(5, cliente.getPasswordHash());
             ps.setObject(6, cliente.getIndirizzo());
-            ps.setObject(7, cliente.getCAP());
+            ps.setObject(7, cliente.getCap());
 
             if (ps.executeUpdate() != 1) {
                 throw new RuntimeException("INSERT error.");
@@ -86,7 +86,7 @@ public class ClienteDAO {
             ps.setObject(4, cliente.getTelefono());
             ps.setObject(5, cliente.getPasswordHash());
             ps.setObject(6, cliente.getIndirizzo());
-            ps.setObject(7, cliente.getCAP());
+            ps.setObject(7, cliente.getCap());
             ps.setObject(8, cliente.getClienteID());
 
             if (ps.executeUpdate() != 1) {

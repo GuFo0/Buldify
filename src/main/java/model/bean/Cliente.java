@@ -80,11 +80,11 @@ public class Cliente {
         this.Indirizzo = Indirizzo;
     }
 
-    public String getCAP() {
+    public String getCap() {
         return CAP;
     }
 
-    public void setCAP(String CAP) {
+    public void setCap(String CAP) {
         this.CAP = CAP;
     }
 
