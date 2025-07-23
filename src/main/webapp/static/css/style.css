@@ -437,16 +437,16 @@ body {
 }
 
 .filter-group {
-    margin-bottom: 25px;
-    padding-bottom: 15px;
+    margin-bottom: 15px; /* Da 25px */
+    padding-bottom: 10px; /* Da 15px */
     border-bottom: 1px solid var(--border-color);
 }
 
 .filter-group h3 {
-    font-size: 1.3rem;
+    font-size: 1.1rem; /* Da 1.3rem */
     color: var(--violet-300);
-    margin-bottom: 15px;
-    padding-bottom: 8px;
+    margin-bottom: 10px; /* Da 15px */
+    padding-bottom: 5px; /* Da 8px */
     border-bottom: 2px solid var(--violet-700);
 }
 
@@ -456,39 +456,45 @@ body {
 }
 
 .filter-group ul ul {
-    padding-left: 20px;
+    padding-left: 15px; /* Da 20px */
 }
 
+/* Regola chiave: riduciamo lo spazio verticale per ogni opzione */
 .filter-group label {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 0;
+    gap: 8px; /* Da 10px */
+    padding: 3px 0; /* Ridotto drasticamente da 8px 0 */
     cursor: pointer;
     transition: all 0.2s;
     color: var(--text-secondary);
+    font-size: 0.9rem; /* Carattere leggermente più piccolo per le opzioni */
 }
 
 .filter-group label:hover {
     color: var(--text-primary);
 }
 
+/* Checkbox leggermente più grande per usabilità, ma comunque piccolo */
 .filter-group input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
+    width: 14px; /* Aumentato da 10px per una migliore cliccabilità */
+    height: 14px;
     accent-color: var(--violet-500);
     cursor: pointer;
+    /* Aggiungiamo un piccolo margine per un migliore allineamento */
+    margin-top: -1px;
 }
 
+/* Bottone dei filtri più compatto */
 .filter-btn {
     width: 100%;
-    padding: 14px;
+    padding: 10px; /* Da 14px */
     background: var(--violet-600);
     color: white;
     border: none;
-    border-radius: 10px;
+    border-radius: 8px; /* Da 10px */
     font-weight: 600;
-    font-size: 1rem;
+    font-size: 0.95rem; /* Da 1rem */
     cursor: pointer;
     transition: all 0.3s;
     box-shadow: 0 4px 12px rgba(138, 43, 226, 0.3);
@@ -496,8 +502,8 @@ body {
 
 .filter-btn:hover {
     background: var(--violet-500);
-    transform: translateY(-3px);
-    box-shadow: 0 6px 18px rgba(138, 43, 226, 0.4);
+    transform: translateY(-2px); /* Ridotta la traslazione */
+    box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
 }
 
 .no-products {
@@ -872,3 +878,4 @@ body {
     font-size: 0.9em;
     color: #28a745;
 }
+

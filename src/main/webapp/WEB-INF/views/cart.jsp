@@ -2,7 +2,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ include file="header.jspf" %>
-
 <style>
     .cart-container {
         max-width: 1200px;
@@ -245,105 +244,90 @@
 </style>
 
 <div class="cart-container">
-    <div class="cart-header">
-        <h1 class="cart-title">Il Tuo Carrello</h1>
-        <p>Rivedi e gestisci i prodotti nel tuo carrello</p>
+    <h1>Il Tuo Carrello</h1>
+
+    <div id="cart-content">
+        <c:if test="${empty cartData.buildGroups && empty cartData.singleItems}">
+            <p>Il tuo carrello è vuoto.</p>
+        </c:if>
+
+        <c:if test="${not empty cartData.buildGroups || not empty cartData.singleItems}">
+            <table class="cart-table">
+               <%-- SEZIONE BUILD --%>
+                <c:forEach items="${cartData.buildGroups}" var="buildGroup">
+                    <tr style="background-color: #f0f8ff;">
+                        <th colspan="5">
+                            Build: <c:out value="${buildGroup.buildInfo.nome}"/>
+
+                            <%-- Mostra lo sconto solo se è presente --%>
+                            <c:if test="${buildGroup.buildDiscountPercentage > 0}">
+                                <span style="background-color: #dc3545; color: white; padding: 2px 6px; font-size: 0.8em; border-radius: 3px; margin-left: 10px;">
+                                    SCONTO ${buildGroup.buildDiscountPercentage}%
+                                </span>
+                            </c:if>
+
+                            <br>
+                            <small>
+                                Subtotale Build: <fmt:formatNumber value="${buildGroup.buildSubtotal}" type="currency" currencySymbol="€"/>
+                                <c:if test="${buildGroup.buildDiscount > 0}">
+                                    | Sconto Applicato: -<fmt:formatNumber value="${buildGroup.buildDiscount}" type="currency" currencySymbol="€"/>
+                                </c:if>
+                            </small>
+                        </th>
+                        <th style="text-align: right;">
+                            <button class="remove-build-btn" data-build-id="${buildGroup.buildInfo.buildID}" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer;">
+                                Rimuovi Build
+                            </button>
+                        </th>
+                    </tr>
+                    <%-- Il ciclo forEach per i componenti rimane invariato --%>
+                    <c:forEach items="${buildGroup.components}" var="component">
+                        <tr>
+                            <td><img src="${pageContext.request.contextPath}/static/images/${component.prodotto.immaginePath}" alt="${component.prodotto.nome}"></td>
+                            <td><c:out value="${component.prodotto.nome}"/></td>
+                            <td><fmt:formatNumber value="${component.prodotto.prezzo}" type="currency" currencySymbol="€"/></td>
+                            <td><c:out value="${component.quantita}"/></td>
+                            <td><fmt:formatNumber value="${component.prodotto.prezzo * component.quantita}" type="currency" currencySymbol="€"/></td>
+                            <td></td>
+                        </tr>
+                    </c:forEach>
+                </c:forEach>
+
+                    <%-- SEZIONE PRODOTTI SINGOLI --%>
+                <c:forEach items="${cartData.singleItems}" var="item">
+                    <tr>
+                        <td><img src="${pageContext.request.contextPath}/static/images/${item.prodotto.immaginePath}" alt="${item.prodotto.nome}"></td>
+                        <td><c:out value="${item.prodotto.nome}"/></td>
+                        <td><fmt:formatNumber value="${item.prodotto.prezzo}" type="currency" currencySymbol="€"/></td>
+                        <td>
+                                <%-- RIMOSSO il form e il pulsante "Aggiorna" --%>
+                            <input type="number" class="quantity-input" data-product-id="${item.prodotto.prodottoID}" value="${item.quantita}" min="1" style="width: 60px;">
+                        </td>
+                        <td><fmt:formatNumber value="${item.itemSubtotal}" type="currency" currencySymbol="€"/></td>
+                        <td>
+                                <%-- Sostituito il form con un semplice pulsante --%>
+                            <button class="remove-item-btn" data-product-id="${item.prodotto.prodottoID}" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer;">X</button>
+                        </td>
+                    </tr>
+                </c:forEach>
+            </table>
+
+            <div class="cart-summary" style="width: 300px; margin-left: auto; margin-top: 20px;">
+                <p>Subtotale: <span id="cart-subtotal-value"><fmt:formatNumber value="${cartData.subtotal}" type="currency" currencySymbol="€"/></span></p>
+                <p>Sconti Totali: <span id="cart-discount-value" style="color: #28a745;">- <fmt:formatNumber value="${cartData.totalDiscount}" type="currency" currencySymbol="€"/></span></p>
+                <hr>
+                <p><strong>Totale: <span id="cart-total-value"><fmt:formatNumber value="${cartData.total}" type="currency" currencySymbol="€"/></span></strong></p>
+                <a href="${pageContext.request.contextPath}/checkout" class="button" style="width: 100%;">Procedi al Checkout</a>
+            </div>
+        </c:if>
     </div>
-
-    <%-- Check if the cart is empty --%>
-    <c:if test="${empty detailedCart}">
-        <div class="empty-cart">
-            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 1.5rem;">
-                <circle cx="9" cy="21" r="1"></circle>
-                <circle cx="20" cy="21" r="1"></circle>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-            </svg>
-            <h3>Il tuo carrello è vuoto</h3>
-            <p>Sembra che tu non abbia ancora aggiunto prodotti al carrello</p>
-            <a href="${pageContext.request.contextPath}/products" class="checkout-btn" style="margin-top: 1.5rem; max-width: 300px; margin-left: auto; margin-right: auto;">
-                Esplora i prodotti
-            </a>
-        </div>
-    </c:if>
-
-    <%-- If the cart is not empty, display the items --%>
-    <c:if test="${not empty detailedCart}">
-        <div class="cart-items">
-                <%-- Loop through each entry in the detailedCart Map --%>
-            <c:forEach items="${detailedCart}" var="entry">
-                <div class="cart-item">
-                    <div class="item-image">
-                        <img src="${pageContext.request.contextPath}/static/${entry.value.immaginePath}"
-                             alt="${entry.value.nome}">
-                    </div>
-
-                    <div class="item-details">
-                        <a href="${pageContext.request.contextPath}/dettagli-prodotto?id=${entry.value.prodottoID}" class="item-name">
-                                ${entry.value.nome}
-                        </a>
-
-                        <div class="item-price">
-                            <fmt:formatNumber value="${entry.value.prezzo}" type="currency" currencySymbol="€" />
-                        </div>
-
-                        <div class="item-actions">
-                            <form action="cart" method="post" class="quantity-form">
-                                <input type="hidden" name="action" value="update">
-                                <input type="hidden" name="productId" value="${entry.value.prodottoID}">
-                                <input type="number" name="quantity" value="${entry.key.quantita}" min="1" class="quantity-input">
-                                <button type="submit" class="update-btn">Aggiorna</button>
-                            </form>
-
-                            <form action="cart" method="post">
-                                <input type="hidden" name="action" value="remove">
-                                <input type="hidden" name="productId" value="${entry.value.prodottoID}">
-                                <button type="submit" class="remove-btn">Rimuovi</button>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div class="item-subtotal">
-                        <div class="subtotal-label">Subtotale</div>
-                        <div class="subtotal-value">
-                            <fmt:formatNumber value="${entry.value.prezzo * entry.key.quantita}" type="currency" currencySymbol="€" />
-                        </div>
-                    </div>
-                </div>
-            </c:forEach>
-        </div>
-
-        <div class="cart-summary">
-            <div class="summary-row">
-                <div class="summary-label">Subtotale</div>
-                <div class="summary-value">
-                    <fmt:formatNumber value="${cartTotal}" type="currency" currencySymbol="€" />
-                </div>
-            </div>
-
-            <div class="summary-row">
-                <div class="summary-label">Spedizione</div>
-                <div class="summary-value">Gratuita</div>
-            </div>
-
-            <div class="summary-row">
-                <div class="summary-label">Tasse</div>
-                <div class="summary-value">
-                    <fmt:formatNumber value="${cartTotal * 0.22}" type="currency" currencySymbol="€" />
-                </div>
-            </div>
-
-            <div class="summary-row" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--violet-700);">
-                <div class="summary-label" style="font-size: 1.2rem;">Totale</div>
-                <div class="summary-value grand-total">
-                    <fmt:formatNumber value="${cartTotal * 1.22}" type="currency" currencySymbol="€" />
-                </div>
-            </div>
-
-            <a href="${pageContext.request.contextPath}/checkout" class="checkout-btn">
-                Procedi al Checkout
-            </a>
-        </div>
-    </c:if>
 </div>
+
+<script src="${pageContext.request.contextPath}/static/js/cart-ajax.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeCartAjax('${pageContext.request.contextPath}');
+    });
+</script>
 
 <%@ include file="footer.jspf" %>

@@ -1,40 +1,47 @@
 package model.bean;
 
 public class Carrello {
+    private int clienteID;
+    private int prodottoID;
+    private int quantita;
 
-    private int ClienteID;
-    private int ProdottoID;
-    private int Quantita;
+    // NUOVO CAMPO: Può essere null se il prodotto non fa parte di una build
+    private Integer buildID;
 
+    // --- Costruttori ---
     public Carrello() {
     }
 
-    public Carrello(int Quantita) {
-        this.Quantita = Quantita;
-    }
-
+    // --- Getters e Setters ---
     public int getClienteID() {
-        return ClienteID;
+        return clienteID;
     }
 
-    public void setClienteID(int ClienteID) {
-        this.ClienteID = ClienteID;
+    public void setClienteID(int clienteID) {
+        this.clienteID = clienteID;
     }
 
     public int getProdottoID() {
-        return ProdottoID;
+        return prodottoID;
     }
 
-    public void setProdottoID(int ProdottoID) {
-        this.ProdottoID = ProdottoID;
+    public void setProdottoID(int prodottoID) {
+        this.prodottoID = prodottoID;
     }
 
     public int getQuantita() {
-        return Quantita;
+        return quantita;
     }
 
-    public void setQuantita(int Quantita) {
-        this.Quantita = Quantita;
+    public void setQuantita(int quantita) {
+        this.quantita = quantita;
     }
 
+    public Integer getBuildID() {
+        return buildID;
+    }
+
+    public void setBuildID(Integer buildID) {
+        this.buildID = buildID;
+    }
 }

@@ -6,23 +6,24 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import model.bean.Build;
-import model.bean.Cliente;
-import model.bean.Prodotto;
-import model.bean.ProdottoDettagliato;
+import model.bean.*;
 import model.dao.BuildDAO;
+import model.dao.BuildPubblicaDAO;
 import model.dao.ProdottoDAO;
 import model.dao.ProdottoDettagliatoDAO;
+import model.daointerface.CarrelloManager;
 
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @WebServlet("/api/*")
 public class ApiServlet extends HttpServlet {
     private final ProdottoDAO prodottoDAO = new ProdottoDAO();
     private final ProdottoDettagliatoDAO prodottoDettagliatoDAO = new ProdottoDettagliatoDAO();
     private final BuildDAO buildDAO = new BuildDAO();
+
 
     private final Gson gson = new Gson(); // Libreria per convertire oggetti Java in JSON
 
@@ -60,6 +61,33 @@ public class ApiServlet extends HttpServlet {
         out.flush();
     }
 
+    // --- METODO doPost CORRETTO E IMPLEMENTATO ---
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String path = req.getPathInfo();
+        if (path == null) {
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+
+        resp.setContentType("application/json");
+        resp.setCharacterEncoding("UTF-8");
+        PrintWriter out = resp.getWriter();
+
+        // Lo switch ora gestisce i diversi endpoint POST
+        switch (path) {
+            case "/update-cart":
+                handleUpdateCart(req, resp, out);
+                break;
+            // Aggiungi qui altri endpoint POST futuri
+            default:
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                break;
+        }
+
+        out.flush();
+    }
+
     private void handleCompatibleMotherboards(HttpServletRequest req, PrintWriter out) {
         String socket = req.getParameter("socket");
         if (socket == null || socket.trim().isEmpty()) {
@@ -85,7 +113,6 @@ public class ApiServlet extends HttpServlet {
         out.print(gson.toJson(cases));
     }
 
-    // In ApiServlet.java
 
     private void handleFilterBuilds(HttpServletRequest req, HttpServletResponse resp, PrintWriter out) {
         Double minPrice = null;
@@ -144,4 +171,40 @@ public class ApiServlet extends HttpServlet {
             out.print(gson.toJson(Collections.emptyList()));
         }
     }
+
+    private void handleUpdateCart(HttpServletRequest req, HttpServletResponse resp, PrintWriter out) {
+        try {
+            String action = req.getParameter("action");
+
+            switch (action) {
+                case "update":
+                case "remove":
+                    int productId = Integer.parseInt(req.getParameter("productId"));
+                    if ("update".equals(action)) {
+                        int quantity = Integer.parseInt(req.getParameter("quantity"));
+                        CarrelloManager.updateItemQuantity(req, productId, quantity);
+                    } else {
+                        CarrelloManager.deleteItem(req, productId);
+                    }
+                    break;
+                case "removeBuild": // <-- NUOVA AZIONE
+                    int buildId = Integer.parseInt(req.getParameter("buildId"));
+                    CarrelloManager.deleteBuild(req, buildId);
+                    break;
+                default:
+                    throw new IllegalArgumentException("Azione non valida");
+            }
+
+            // Dopo ogni modifica, restituisci lo stato aggiornato del carrello
+            Map<String, Object> cartData = CarrelloManager.getCartDataForView(req); // Riusa il metodo helper
+            out.print(gson.toJson(cartData));
+
+        } catch (Exception e) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            out.print(gson.toJson(Map.of("error", "Richiesta non valida: " + e.getMessage())));
+        }
+    }
+
+
+
 }

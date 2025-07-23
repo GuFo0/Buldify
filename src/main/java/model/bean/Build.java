@@ -1,5 +1,8 @@
 package model.bean;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Build {
     private int buildID;
     private String nome;
@@ -165,5 +168,21 @@ public class Build {
 
     public void setDiscountedPrice(Double discountedPrice) {
         this.discountedPrice = discountedPrice;
+    }
+
+    public List<Integer> getComponentIds() {
+        List<Integer> ids = new ArrayList<>();
+        ids.add(cpuID);
+        ids.add(gpuID);
+        ids.add(ramID);
+        ids.add(psuID);
+        ids.add(schedaMadreID);
+        ids.add(casePcID);
+        ids.add(archiviazioneID);
+        if (cuffieID != null) ids.add(cuffieID);
+        if (monitorID != null) ids.add(monitorID);
+        if (mouseID != null) ids.add(mouseID);
+        if (tastieraID != null) ids.add(tastieraID);
+        return ids;
     }
 }

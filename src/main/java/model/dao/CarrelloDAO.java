@@ -14,12 +14,15 @@ public class CarrelloDAO {
         carrello.setClienteID(rs.getInt("ClienteID"));
         carrello.setProdottoID(rs.getInt("ProdottoID"));
         carrello.setQuantita(rs.getInt("Quantita"));
+        // Usa getObject per gestire correttamente i valori NULL
+        carrello.setBuildID((Integer) rs.getObject("BuildID"));
         return carrello;
     }
 
-    public List<Carrello> doRetrieveAll() {
+    public List<Carrello> doRetrieveByClienteId(int clienteId) {
         try (Connection con = ConPool.getConnection()) {
-            PreparedStatement ps = con.prepareStatement("SELECT * FROM Carrello");
+            PreparedStatement ps = con.prepareStatement("SELECT * FROM Carrello WHERE ClienteID = ?");
+            ps.setInt(1, clienteId);
             ResultSet rs = ps.executeQuery();
             List<Carrello> list = new ArrayList<>();
             while (rs.next()) {
@@ -31,11 +34,11 @@ public class CarrelloDAO {
         }
     }
 
-    public Carrello doRetrieveByIds(int clienteID, int prodottoID) {
+    public Carrello doRetrieveByIds(int clienteId, int prodottoId) {
         try (Connection con = ConPool.getConnection()) {
             PreparedStatement ps = con.prepareStatement("SELECT * FROM Carrello WHERE ClienteID = ? AND ProdottoID = ?");
-            ps.setObject(1, clienteID);
-            ps.setObject(2, prodottoID);
+            ps.setInt(1, clienteId);
+            ps.setInt(2, prodottoId);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 return extractFromResultSet(rs);
@@ -49,12 +52,13 @@ public class CarrelloDAO {
     public void doSave(Carrello carrello) {
         try (Connection con = ConPool.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO Carrello (ClienteID, ProdottoID, Quantita) VALUES(?, ?, ?)",
-                    Statement.NO_GENERATED_KEYS
+                "INSERT INTO Carrello (ClienteID, ProdottoID, Quantita, BuildID) VALUES (?, ?, ?, ?)"
             );
-            ps.setObject(1, carrello.getClienteID());
-            ps.setObject(2, carrello.getProdottoID());
-            ps.setObject(3, carrello.getQuantita());
+            ps.setInt(1, carrello.getClienteID());
+            ps.setInt(2, carrello.getProdottoID());
+            ps.setInt(3, carrello.getQuantita());
+            // Usa setObject per gestire correttamente i valori Integer (che possono essere null)
+            ps.setObject(4, carrello.getBuildID());
 
             if (ps.executeUpdate() != 1) {
                 throw new RuntimeException("INSERT error.");
@@ -67,11 +71,12 @@ public class CarrelloDAO {
     public void doUpdate(Carrello carrello) {
         try (Connection con = ConPool.getConnection()) {
             PreparedStatement ps = con.prepareStatement(
-                    "UPDATE Carrello SET Quantita=? WHERE ClienteID = ? AND ProdottoID = ?"
+                "UPDATE Carrello SET Quantita = ?, BuildID = ? WHERE ClienteID = ? AND ProdottoID = ?"
             );
-            ps.setObject(1, carrello.getQuantita());
-            ps.setObject(2, carrello.getClienteID());
-            ps.setObject(3, carrello.getProdottoID());
+            ps.setInt(1, carrello.getQuantita());
+            ps.setObject(2, carrello.getBuildID());
+            ps.setInt(3, carrello.getClienteID());
+            ps.setInt(4, carrello.getProdottoID());
 
             if (ps.executeUpdate() != 1) {
                 throw new RuntimeException("UPDATE error.");
@@ -81,11 +86,11 @@ public class CarrelloDAO {
         }
     }
 
-    public void doDelete(int clienteID, int prodottoID) {
+    public void doDelete(int clienteId, int prodottoId) {
         try (Connection con = ConPool.getConnection()) {
             PreparedStatement ps = con.prepareStatement("DELETE FROM Carrello WHERE ClienteID = ? AND ProdottoID = ?");
-            ps.setObject(1, clienteID);
-            ps.setObject(2, prodottoID);
+            ps.setInt(1, clienteId);
+            ps.setInt(2, prodottoId);
             if (ps.executeUpdate() != 1) {
                 throw new RuntimeException("DELETE error.");
             }
@@ -94,16 +99,24 @@ public class CarrelloDAO {
         }
     }
 
-    public ArrayList<Carrello> doRetrieveByClienteId(int clienteID) {
+    // Nuovo metodo per svuotare il carrello di un utente dopo il checkout
+    public void doDeleteByClienteId(int clienteId) {
         try (Connection con = ConPool.getConnection()) {
-            PreparedStatement ps = con.prepareStatement("SELECT * FROM Carrello WHERE ClienteID=?");
-            ps.setInt(1, clienteID);
-            ResultSet rs = ps.executeQuery();
-            ArrayList<Carrello> list = new ArrayList<>();
-            while (rs.next()) {
-                list.add(extractFromResultSet(rs));
-            }
-            return list;
+            PreparedStatement ps = con.prepareStatement("DELETE FROM Carrello WHERE ClienteID = ?");
+            ps.setInt(1, clienteId);
+            ps.executeUpdate(); // Non controlliamo il numero di righe, potrebbe essere 0
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    // In CarrelloDAO.java
+    public void doDeleteByBuildId(int clienteId, int buildId) {
+        try (Connection con = ConPool.getConnection()) {
+            PreparedStatement ps = con.prepareStatement("DELETE FROM Carrello WHERE ClienteID = ? AND BuildID = ?");
+            ps.setInt(1, clienteId);
+            ps.setInt(2, buildId);
+            ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
