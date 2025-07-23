@@ -6,20 +6,23 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import model.bean.Build;
+import model.bean.Cliente;
 import model.bean.Prodotto;
 import model.bean.ProdottoDettagliato;
+import model.dao.BuildDAO;
 import model.dao.ProdottoDAO;
 import model.dao.ProdottoDettagliatoDAO;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 @WebServlet("/api/*")
 public class ApiServlet extends HttpServlet {
     private final ProdottoDAO prodottoDAO = new ProdottoDAO();
     private final ProdottoDettagliatoDAO prodottoDettagliatoDAO = new ProdottoDettagliatoDAO();
+    private final BuildDAO buildDAO = new BuildDAO();
 
     private final Gson gson = new Gson(); // Libreria per convertire oggetti Java in JSON
 
@@ -43,7 +46,12 @@ public class ApiServlet extends HttpServlet {
             case "/compatible-cases":
                 handleCompatibleCases(req, out);
                 break;
-            // Aggiungi qui altri endpoint API futuri
+            case "/filter-builds": // <-- ENDPOINT PER LO SLIDER
+                handleFilterBuilds(req, resp, out);
+                break;
+            case "/product-search": // <-- NUOVO ENDPOINT
+                handleProductSearch(req, out);
+            break;
             default:
                 resp.sendError(HttpServletResponse.SC_NOT_FOUND);
                 break;
@@ -61,14 +69,6 @@ public class ApiServlet extends HttpServlet {
         }
         // Recupera le schede madri compatibili dal DAO
         List<ProdottoDettagliato> motherboards = prodottoDettagliatoDAO.doRetrieveMotherboardsBySocket(socket.trim());
-
-        // --- AGGIUNGI QUESTO BLOCCO DI DEBUG ---
-        System.out.println("DAO ha restituito " + motherboards.size() + " schede madri per il socket " + socket);
-        if (!motherboards.isEmpty()) {
-            System.out.println("Prima scheda madre: " + motherboards.get(0).getNome());
-        }
-        // --- FINE BLOCCO DI DEBUG ---
-
         // Converte la lista in JSON e la invia come risposta
         out.print(gson.toJson(motherboards));
     }
@@ -83,5 +83,65 @@ public class ApiServlet extends HttpServlet {
         List<ProdottoDettagliato> cases = prodottoDettagliatoDAO.doRetrieveCasesByFormato(formato);
         // Converte la lista in JSON e la invia come risposta
         out.print(gson.toJson(cases));
+    }
+
+    // In ApiServlet.java
+
+    private void handleFilterBuilds(HttpServletRequest req, HttpServletResponse resp, PrintWriter out) {
+        Double minPrice = null;
+        Double maxPrice = null;
+        try {
+            if (req.getParameter("minPrice") != null) {
+                minPrice = Double.parseDouble(req.getParameter("minPrice"));
+            }
+            if (req.getParameter("maxPrice") != null) {
+                maxPrice = Double.parseDouble(req.getParameter("maxPrice"));
+            }
+        } catch (NumberFormatException e) {
+            // Ignora i parametri non validi
+        }
+
+        Cliente user = (Cliente) req.getSession().getAttribute("user");
+        Integer clienteId = (user != null) ? user.getClienteID() : null;
+
+        List<Build> filteredBuilds = buildDAO.doRetrieveFiltered(minPrice, maxPrice, clienteId);
+
+        Map<Integer, String> caseImagePaths = new HashMap<>();
+        for (Build build : filteredBuilds) {
+            Prodotto caseProduct = prodottoDAO.doRetrieveById(build.getCasePcID());
+            if (caseProduct != null) {
+                caseImagePaths.put(build.getBuildID(), caseProduct.getImmaginePath());
+            }
+        }
+
+        // --- NUOVA LOGICA: Identifichiamo le build private dell'utente ---
+        Set<Integer> privateBuildIds = new HashSet<>();
+        if (user != null) {
+            // Recuperiamo le build private dell'utente per sapere quali etichettare
+            List<Build> privateBuilds = buildDAO.doRetrievePrivateByClienteId(user.getClienteID());
+            for (Build b : privateBuilds) {
+                privateBuildIds.add(b.getBuildID());
+            }
+        }
+
+        // Creiamo un oggetto contenitore per una risposta JSON pulita e completa
+        Map<String, Object> responseData = new HashMap<>();
+        responseData.put("builds", filteredBuilds);
+        responseData.put("caseImagePaths", caseImagePaths);
+        responseData.put("privateBuildIds", privateBuildIds); // <-- Aggiungiamo il set di ID alla risposta
+
+        out.print(gson.toJson(responseData));
+    }
+
+    private void handleProductSearch(HttpServletRequest req, PrintWriter out) {
+        String query = req.getParameter("q");
+        if (query != null && !query.trim().isEmpty() && query.length() >= 2) { // Cerca solo se ci sono almeno 2 caratteri
+            // Chiama il nuovo metodo DAO, limitando i risultati a 5 per non affollare il menu
+            List<Prodotto> results = prodottoDAO.doRetrieveByTextSearch(query, 5);
+            out.print(gson.toJson(results));
+        } else {
+            // Se la query è troppo corta o vuota, restituisci un array vuoto
+            out.print(gson.toJson(Collections.emptyList()));
+        }
     }
 }

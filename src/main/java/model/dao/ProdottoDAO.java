@@ -241,5 +241,37 @@ public class ProdottoDAO {
         }
         return products;
     }
+
+    /**
+     * Recupera una lista di prodotti che corrispondono a un termine di ricerca
+     * nelle colonne Nome, Marca o Descrizione.
+     *
+     * @param searchTerm La stringa da cercare.
+     * @param limit Il numero massimo di risultati da restituire.
+     * @return Una lista di prodotti corrispondenti.
+     */
+    public List<Prodotto> doRetrieveByTextSearch(String searchTerm, int limit) {
+        List<Prodotto> products = new ArrayList<>();
+        // La query usa CONCAT per cercare in più colonne e LIKE con '%' per la corrispondenza parziale.
+        // L'operatore OR assicura che la corrispondenza in una qualsiasi delle colonne sia sufficiente.
+        String query = "SELECT * FROM Prodotto WHERE Nome LIKE ? OR Marca LIKE ? OR Descrizione LIKE ? LIMIT ?";
+
+        try (Connection con = ConPool.getConnection()) {
+            PreparedStatement ps = con.prepareStatement(query);
+            String searchPattern = "%" + searchTerm + "%"; // Aggiunge i wildcard per la ricerca parziale
+            ps.setString(1, searchPattern);
+            ps.setString(2, searchPattern);
+            ps.setString(3, searchPattern);
+            ps.setInt(4, limit);
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                products.add(extractFromResultSet(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return products;
+    }
 }
 

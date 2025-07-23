@@ -134,9 +134,13 @@ public class BuildDAO {
         }
     }
 
+
     public List<Build> doRetrieveAllWithComponents() {
         List<Build> builds = new ArrayList<>();
-        // La query ora calcola il prezzo finale applicando lo sconto se presente
+
+        // --- MODIFICA CHIAVE: Aggiungiamo il calcolo del prezzo finale ---
+        // Questa query ora è identica a quella usata per recuperare tutte le build
+        // nel metodo doRetrieveFiltered, ma senza i filtri.
         String query = "SELECT b.*, " +
                        "b.TotalPrice * (1 - IFNULL(bp.Sconto, 0) / 100) AS FinalPrice " +
                        "FROM Build b " +
@@ -147,6 +151,7 @@ public class BuildDAO {
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
+                // Il metodo extractFromResultSet è già in grado di leggere la colonna "FinalPrice"
                 builds.add(extractFromResultSet(rs));
             }
         } catch (SQLException e) {
@@ -199,20 +204,22 @@ public class BuildDAO {
     public List<Build> doRetrieveFiltered(Double minPrice, Double maxPrice, Integer clienteId) {
     List<Build> builds = new ArrayList<>();
 
-    // La query base ora include il calcolo del prezzo finale
+    // La query base ora include sempre il calcolo del prezzo finale
     String baseQuery = "SELECT b.*, b.TotalPrice * (1 - IFNULL(bpub.Sconto, 0) / 100) AS FinalPrice " +
-                       "FROM Build b ";
+                       "FROM Build b " +
+                       "LEFT JOIN BuildPubblica bpub ON b.BuildID = bpub.BuildPubblicaID "; // LEFT JOIN per includere anche le private
 
-    String userFilterClause = "";
+    String whereClause = "";
     if (clienteId != null) {
-        userFilterClause = "LEFT JOIN BuildPrivata bp ON b.BuildID = bp.BuildPrivataID " +
-                           "LEFT JOIN BuildPubblica bpub ON b.BuildID = bpub.BuildPubblicaID " +
-                           "WHERE bp.ClienteID = ? OR bpub.BuildPubblicaID IS NOT NULL ";
+        // Se un utente è loggato, mostra le build pubbliche O le sue build private
+        whereClause = "LEFT JOIN BuildPrivata bp ON b.BuildID = bp.BuildPrivataID " +
+                      "WHERE bpub.BuildPubblicaID IS NOT NULL OR bp.ClienteID = ? ";
     } else {
-        userFilterClause = "JOIN BuildPubblica bpub ON b.BuildID = bpub.BuildPubblicaID ";
+        // Se è un guest, mostra solo le build pubbliche
+        whereClause = "WHERE bpub.BuildPubblicaID IS NOT NULL ";
     }
 
-    // La clausola HAVING ora filtra sul prezzo finale calcolato
+    // La clausola HAVING filtra sul prezzo finale calcolato
     StringBuilder havingClause = new StringBuilder();
     if (minPrice != null || maxPrice != null) {
         havingClause.append("HAVING ");
@@ -227,7 +234,7 @@ public class BuildDAO {
         }
     }
 
-    String finalQuery = baseQuery + userFilterClause + havingClause.toString();
+    String finalQuery = baseQuery + whereClause + havingClause.toString();
 
     try (Connection con = ConPool.getConnection()) {
         PreparedStatement ps = con.prepareStatement(finalQuery);

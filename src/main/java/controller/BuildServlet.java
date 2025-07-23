@@ -33,7 +33,7 @@ public class BuildServlet extends HttpServlet {
         String path = req.getServletPath();
 
         if ("/builds".equals(path)) {
-            showBuilds(req, resp);
+            showBuildsList(req, resp);
         } else if ("/build/create".equals(path)) {
             showConfigurator(req, resp);
         } else if ("/build/details".equals(path)) {
@@ -54,54 +54,33 @@ public class BuildServlet extends HttpServlet {
         }
     }
 
-    private void showBuilds(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // 1. Recupera sempre tutte le build pubbliche
-        List<Build> buildsToShow = buildDAO.doRetrieveAllPublic();
-
-        // 2. Controlla se l'utente è loggato
+    private void showBuildsList(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // 1. Determina se l'utente è loggato e ottieni il suo ID
         HttpSession session = req.getSession(false);
-        if (session != null) {
-            Cliente user = (Cliente) session.getAttribute("user");
-            if (user != null) {
-                // 3. Se l'utente è loggato, recupera le sue build private e le aggiunge alla lista
-                List<Build> privateBuilds = buildDAO.doRetrievePrivateByClienteId(user.getClienteID());
-                buildsToShow.addAll(privateBuilds);
-                req.setAttribute("privateBuildsForUser", privateBuilds); // <-- AGGIUNGI QUESTA RIGA
-            }
-        }
+        Cliente user = (session != null) ? (Cliente) session.getAttribute("user") : null;
+        Integer clienteId = (user != null) ? user.getClienteID() : null;
 
-        // La logica per calcolare i prezzi e recuperare le immagini rimane la stessa,
-        // ma ora opera sulla lista combinata 'buildsToShow'.
+        // 2. USA UN'UNICA CHIAMATA AL DAO POTENTE
+        // Passiamo null per min/max price per ottenere tutte le build,
+        // e l'ID del cliente (o null se è un guest).
+        // Questo metodo ora gestisce tutta la logica di recupero e calcolo del prezzo.
+        List<Build> buildsToShow = buildDAO.doRetrieveFiltered(null, null, clienteId);
+
+        // 3. La logica per recuperare le immagini dei case rimane necessaria
         Map<Integer, String> caseImages = new HashMap<>();
-        Map<Integer, Double> buildPrices = new HashMap<>();
-
         for (Build build : buildsToShow) {
-            // Logica per l'immagine del case
             Prodotto caseProduct = prodottoDAO.doRetrieveById(build.getCasePcID());
             if (caseProduct != null) {
                 caseImages.put(build.getBuildID(), caseProduct.getImmaginePath());
             }
-
-            // Logica per il calcolo del prezzo totale
-            double totalPrice = 0;
-            totalPrice += prodottoDAO.doRetrieveById(build.getCpuID()).getPrezzo();
-            totalPrice += prodottoDAO.doRetrieveById(build.getGpuID()).getPrezzo();
-            totalPrice += prodottoDAO.doRetrieveById(build.getRamID()).getPrezzo();
-            totalPrice += prodottoDAO.doRetrieveById(build.getPsuID()).getPrezzo();
-            totalPrice += prodottoDAO.doRetrieveById(build.getSchedaMadreID()).getPrezzo();
-            totalPrice += prodottoDAO.doRetrieveById(build.getCasePcID()).getPrezzo();
-            totalPrice += prodottoDAO.doRetrieveById(build.getArchiviazioneID()).getPrezzo();
-            if (build.getMouseID() != null) totalPrice += prodottoDAO.doRetrieveById(build.getMouseID()).getPrezzo();
-            if (build.getMonitorID() != null)
-                totalPrice += prodottoDAO.doRetrieveById(build.getMonitorID()).getPrezzo();
-            // ... aggiungi altri componenti opzionali
-
-            buildPrices.put(build.getBuildID(), totalPrice);
         }
+
+        // 4. NON È PIÙ NECESSARIO CALCOLARE I PREZZI QUI!
+        // Il DAO ha già popolato i campi totalPrice e discountedPrice nel bean.
 
         req.setAttribute("builds", buildsToShow);
         req.setAttribute("caseImages", caseImages);
-        req.setAttribute("buildPrices", buildPrices);
+        // Non è più necessario passare buildPrices, perché il prezzo è dentro ogni oggetto 'build'.
 
         RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/builds.jsp");
         dispatcher.forward(req, resp);
