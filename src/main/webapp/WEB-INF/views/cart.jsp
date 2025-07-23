@@ -253,19 +253,34 @@
 
         <c:if test="${not empty cartData.buildGroups || not empty cartData.singleItems}">
             <table class="cart-table">
-                <%-- SEZIONE BUILD --%>
+               <%-- SEZIONE BUILD --%>
                 <c:forEach items="${cartData.buildGroups}" var="buildGroup">
                     <tr style="background-color: #f0f8ff;">
                         <th colspan="5">
                             Build: <c:out value="${buildGroup.buildInfo.nome}"/>
+
+                            <%-- Mostra lo sconto solo se è presente --%>
+                            <c:if test="${buildGroup.buildDiscountPercentage > 0}">
+                                <span style="background-color: #dc3545; color: white; padding: 2px 6px; font-size: 0.8em; border-radius: 3px; margin-left: 10px;">
+                                    SCONTO ${buildGroup.buildDiscountPercentage}%
+                                </span>
+                            </c:if>
+
+                            <br>
+                            <small>
+                                Subtotale Build: <fmt:formatNumber value="${buildGroup.buildSubtotal}" type="currency" currencySymbol="€"/>
+                                <c:if test="${buildGroup.buildDiscount > 0}">
+                                    | Sconto Applicato: -<fmt:formatNumber value="${buildGroup.buildDiscount}" type="currency" currencySymbol="€"/>
+                                </c:if>
+                            </small>
                         </th>
                         <th style="text-align: right;">
-                            <%-- NUOVO: Pulsante per rimuovere l'intera build --%>
                             <button class="remove-build-btn" data-build-id="${buildGroup.buildInfo.buildID}" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer;">
                                 Rimuovi Build
                             </button>
                         </th>
                     </tr>
+                    <%-- Il ciclo forEach per i componenti rimane invariato --%>
                     <c:forEach items="${buildGroup.components}" var="component">
                         <tr>
                             <td><img src="${pageContext.request.contextPath}/static/images/${component.prodotto.immaginePath}" alt="${component.prodotto.nome}"></td>
@@ -278,19 +293,19 @@
                     </c:forEach>
                 </c:forEach>
 
-                <%-- SEZIONE PRODOTTI SINGOLI --%>
+                    <%-- SEZIONE PRODOTTI SINGOLI --%>
                 <c:forEach items="${cartData.singleItems}" var="item">
                     <tr>
                         <td><img src="${pageContext.request.contextPath}/static/images/${item.prodotto.immaginePath}" alt="${item.prodotto.nome}"></td>
                         <td><c:out value="${item.prodotto.nome}"/></td>
                         <td><fmt:formatNumber value="${item.prodotto.prezzo}" type="currency" currencySymbol="€"/></td>
                         <td>
-                            <%-- RIMOSSO il form e il pulsante "Aggiorna" --%>
+                                <%-- RIMOSSO il form e il pulsante "Aggiorna" --%>
                             <input type="number" class="quantity-input" data-product-id="${item.prodotto.prodottoID}" value="${item.quantita}" min="1" style="width: 60px;">
                         </td>
                         <td><fmt:formatNumber value="${item.itemSubtotal}" type="currency" currencySymbol="€"/></td>
                         <td>
-                            <%-- Sostituito il form con un semplice pulsante --%>
+                                <%-- Sostituito il form con un semplice pulsante --%>
                             <button class="remove-item-btn" data-product-id="${item.prodotto.prodottoID}" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer;">X</button>
                         </td>
                     </tr>

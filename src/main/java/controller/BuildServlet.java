@@ -20,7 +20,8 @@ import java.util.List;
 import java.util.Map;
 
 // URL aggiornato per chiarezza: /builds per la lista, /build/... per azioni singole
-@WebServlet(name = "BuildServlet", urlPatterns = {"/builds", "/build/create", "/build/details", "/build/delete", "/build/copy"})
+@WebServlet(name = "BuildServlet", urlPatterns = {"/builds", "/build/create", "/build/details", "/build/delete",
+        "/build/copy", "/build/edit"})
 public class BuildServlet extends HttpServlet {
     private final BuildDAO buildDAO = new BuildDAO();
     private final ProdottoDAO prodottoDAO = new ProdottoDAO();
@@ -32,12 +33,22 @@ public class BuildServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String path = req.getServletPath();
 
-        if ("/builds".equals(path)) {
-            showBuildsList(req, resp);
-        } else if ("/build/create".equals(path)) {
-            showConfigurator(req, resp);
-        } else if ("/build/details".equals(path)) {
-            showBuildDetails(req, resp);
+        switch (path) {
+            case "/builds":
+                showBuildsList(req, resp);
+                break;
+            case "/build/create":
+                showConfigurator(req, resp);
+                break;
+            case "/build/details":
+                showBuildDetails(req, resp);
+                break;
+            case "/build/edit": // <-- NUOVO
+                showEditBuildForm(req, resp);
+                break;
+            default:
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            break;
         }
     }
 
@@ -45,13 +56,23 @@ public class BuildServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String path = req.getServletPath();
 
-        if ("/build/create".equals(path)) {
+      switch (path) {
+        case "/build/create":
             saveCustomBuild(req, resp);
-        } else if ("/build/delete".equals(path)) {
+            break;
+        case "/build/delete":
             handleDeleteBuild(req, resp);
-        } else if ("/build/copy".equals(path)) {
+            break;
+        case "/build/copy":
             handleCopyBuild(req, resp);
-        }
+            break;
+        case "/build/edit":
+            handleUpdateBuild(req, resp);
+            break;
+        default:
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            break;
+    }
     }
 
     private void showBuildsList(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -252,6 +273,95 @@ public class BuildServlet extends HttpServlet {
 
         } catch (NumberFormatException e) {
             resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "ID Build non valido.");
+        }
+    }
+
+    /**
+     * Mostra la pagina del configuratore pre-popolata con i dati di una build esistente.
+     */
+    private void showEditBuildForm(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        Cliente user = (Cliente) req.getSession().getAttribute("user");
+        if (user == null) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Devi essere loggato per modificare una build.");
+            return;
+        }
+
+        try {
+            int buildId = Integer.parseInt(req.getParameter("id"));
+            Build buildToEdit = buildDAO.doRetrieveById(buildId);
+            BuildPrivata buildPrivata = buildPrivataDAO.doRetrieveById(buildId);
+
+            // --- CONTROLLO DI SICUREZZA FONDAMENTALE ---
+            // Assicurati che la build esista, sia privata e appartenga all'utente corrente.
+            if (buildToEdit == null || buildPrivata == null || buildPrivata.getClienteID() != user.getClienteID()) {
+                resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Non sei autorizzato a modificare questa build.");
+                return;
+            }
+
+            // Passa la build da modificare alla JSP. La JSP la userà per preselezionare i valori.
+            req.setAttribute("buildToEdit", buildToEdit);
+
+            // Carica tutte le liste di componenti, esattamente come per la creazione di una nuova build.
+            // La JSP userà queste liste per popolare i menu a tendina.
+            showConfigurator(req, resp);
+
+        } catch (NumberFormatException e) {
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "ID Build non valido.");
+        }
+    }
+
+    /**
+     * Gestisce il salvataggio delle modifiche a una build esistente.
+     */
+    private void handleUpdateBuild(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        Cliente user = (Cliente) req.getSession().getAttribute("user");
+        if (user == null) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Accesso negato.");
+            return;
+        }
+
+        try {
+            int buildId = Integer.parseInt(req.getParameter("buildId"));
+            Build buildToUpdate = buildDAO.doRetrieveById(buildId);
+            BuildPrivata buildPrivata = buildPrivataDAO.doRetrieveById(buildId);
+
+            // --- CONTROLLO DI SICUREZZA FONDAMENTALE ---
+            if (buildToUpdate == null || buildPrivata == null || buildPrivata.getClienteID() != user.getClienteID()) {
+                resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Non sei autorizzato a modificare questa build.");
+                return;
+            }
+
+            // Aggiorna l'oggetto Build con i nuovi dati dal form
+            buildToUpdate.setNome(req.getParameter("buildName"));
+            buildToUpdate.setCpuID(Integer.parseInt(req.getParameter("cpu")));
+            buildToUpdate.setGpuID(Integer.parseInt(req.getParameter("gpu")));
+            buildToUpdate.setRamID(Integer.parseInt(req.getParameter("ram")));
+            buildToUpdate.setPsuID(Integer.parseInt(req.getParameter("psu")));
+            buildToUpdate.setSchedaMadreID(Integer.parseInt(req.getParameter("mobo")));
+            buildToUpdate.setCasePcID(Integer.parseInt(req.getParameter("casepc")));
+            buildToUpdate.setArchiviazioneID(Integer.parseInt(req.getParameter("storage")));
+
+            // Gestisce le periferiche opzionali
+            String headsetId = req.getParameter("headset");
+            buildToUpdate.setCuffieID((headsetId != null && !headsetId.isEmpty()) ? Integer.parseInt(headsetId) : null);
+
+            String monitorId = req.getParameter("monitor");
+            buildToUpdate.setMonitorID((monitorId != null && !monitorId.isEmpty()) ? Integer.parseInt(monitorId) : null);
+
+            String mouseId = req.getParameter("mouse");
+            buildToUpdate.setMouseID((mouseId != null && !mouseId.isEmpty()) ? Integer.parseInt(mouseId) : null);
+
+            String keyboardId = req.getParameter("keyboard");
+            buildToUpdate.setTastieraID((keyboardId != null && !keyboardId.isEmpty()) ? Integer.parseInt(keyboardId) : null);
+
+            // Chiama il metodo doUpdate del DAO. Il trigger del DB ricalcolerà il prezzo.
+            buildDAO.doUpdate(buildToUpdate);
+
+            // Reindirizza alla pagina dei dettagli della build appena modificata
+            resp.sendRedirect(req.getContextPath() + "/build/details?id=" + buildId);
+
+        } catch (NumberFormatException e) {
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Dati del form non validi.");
         }
     }
 }

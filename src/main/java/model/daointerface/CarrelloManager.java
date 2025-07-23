@@ -345,15 +345,8 @@ public static void deleteBuild(HttpServletRequest request, int buildId) {
     // La rimozione di build per i guest non è supportata in questa logica
 }
 
- /**
-     * Metodo helper robusto che costruisce la mappa di dati complessa
-     * richiesta dalla cart.jsp per visualizzare correttamente build e prodotti singoli.
-     *
-     * @param req L'HttpServletRequest corrente.
-     * @return Una mappa contenente i dati del carrello pronti per la vista.
-     */
-    public static Map<String, Object> getCartDataForView(HttpServletRequest req) {
-        // Istanzia i DAO necessari per recuperare i dettagli
+     public static Map<String, Object> getCartDataForView(HttpServletRequest req) {
+        // Istanzia tutti i DAO necessari all'inizio
         ProdottoDAO prodottoDAO = new ProdottoDAO();
         BuildDAO buildDAO = new BuildDAO();
         BuildPubblicaDAO buildPubblicaDAO = new BuildPubblicaDAO();
@@ -367,17 +360,21 @@ public static void deleteBuild(HttpServletRequest request, int buildId) {
         double subtotal = 0;
         double totalDiscount = 0;
 
-        // 2. Raggruppa gli item per BuildID usando Java Streams
+        // 2. Raggruppa gli item per BuildID
         Map<Integer, List<Carrello>> itemsByBuildId = cartItems.stream()
-                .filter(item -> item.getBuildID() != null)
+                .filter(item -> item.getBuildID() != null && item.getBuildID() > 0) // Assicurati che BuildID sia valido
                 .collect(Collectors.groupingBy(Carrello::getBuildID));
 
         // 3. Elabora ogni gruppo di build
         for (Map.Entry<Integer, List<Carrello>> buildEntry : itemsByBuildId.entrySet()) {
             Integer buildId = buildEntry.getKey();
             List<Carrello> itemsInBuild = buildEntry.getValue();
+
             Build build = buildDAO.doRetrieveById(buildId);
-            if (build == null) continue;
+            if (build == null) {
+                System.err.println("Attenzione: Trovati item nel carrello per una BuildID inesistente: " + buildId);
+                continue; // Salta questo gruppo se la build è stata eliminata
+            }
 
             Map<String, Object> buildGroup = new HashMap<>();
             List<Map<String, Object>> componentList = new ArrayList<>();
@@ -393,20 +390,27 @@ public static void deleteBuild(HttpServletRequest request, int buildId) {
                 componentList.add(component);
             }
 
+            // --- LOGICA CHIAVE PER LO SCONTO ---
+            // Controlla se questa build è una BuildPubblica per trovare lo sconto
             BuildPubblica buildPubblica = buildPubblicaDAO.doRetrieveById(buildId);
-            double buildDiscount = 0;
+            double buildDiscountAmount = 0;
+            double buildDiscountPercentage = 0;
+
             if (buildPubblica != null && buildPubblica.getSconto() > 0) {
-                buildDiscount = buildSubtotal * (buildPubblica.getSconto() / 100.0);
+                buildDiscountPercentage = buildPubblica.getSconto();
+                buildDiscountAmount = buildSubtotal * (buildDiscountPercentage / 100.0);
             }
 
             buildGroup.put("buildInfo", build);
             buildGroup.put("components", componentList);
             buildGroup.put("buildSubtotal", buildSubtotal);
-            buildGroup.put("buildDiscount", buildDiscount);
+            buildGroup.put("buildDiscount", buildDiscountAmount); // Passa l'importo dello sconto
+            buildGroup.put("buildDiscountPercentage", buildDiscountPercentage); // Passa anche la percentuale
+
             buildGroups.add(buildGroup);
 
             subtotal += buildSubtotal;
-            totalDiscount += buildDiscount;
+            totalDiscount += buildDiscountAmount;
         }
 
         // 4. Elabora i prodotti singoli (quelli con BuildID == null)
@@ -438,5 +442,59 @@ public static void deleteBuild(HttpServletRequest request, int buildId) {
         responseData.put("total", subtotal - totalDiscount);
 
         return responseData;
+    }
+
+    /**
+     * Aggiunge un'intera build al carrello di un utente.
+     * Per ogni componente, se è già presente come articolo singolo, lo "converte"
+     * legandolo alla build. Se è già presente come parte di un'altra build, ne aumenta solo la quantità.
+     *
+     * @param request Il request corrente.
+     * @param build La build da aggiungere.
+     */
+    public static void addBuildToCart(HttpServletRequest request, Build build) {
+        HttpSession session = request.getSession();
+        Cliente user = (Cliente) session.getAttribute("user");
+
+        if (user == null) {
+            // Per i guest, aggiungiamo semplicemente i componenti come prodotti singoli
+            // (la logica di raggruppamento per build è solo per utenti loggati)
+            build.getComponentIds().forEach(productId -> {
+                Map<Integer, Integer> guestCart = getGuestCart(session);
+                guestCart.put(productId, guestCart.getOrDefault(productId, 0) + 1);
+            });
+            return;
+        }
+
+        // --- Logica per Utenti Loggati ---
+        CarrelloDAO carrelloDAO = new CarrelloDAO();
+        List<Integer> componentIds = build.getComponentIds(); // Usa un metodo helper nel bean Build
+
+        // Recupera in una sola volta tutti gli item già presenti nel carrello dell'utente
+        List<Carrello> existingItems = carrelloDAO.doRetrieveByClienteId(user.getClienteID());
+        Map<Integer, Carrello> existingItemsMap = existingItems.stream()
+                .collect(Collectors.toMap(Carrello::getProdottoID, item -> item));
+
+        for (Integer productId : componentIds) {
+            Carrello existingItem = existingItemsMap.get(productId);
+
+            if (existingItem != null) {
+                // L'item esiste già
+                existingItem.setQuantita(existingItem.getQuantita() + 1);
+                // Se non era legato a una build, ora lo leghiamo a questa.
+                if (existingItem.getBuildID() == null) {
+                    existingItem.setBuildID(build.getBuildID());
+                }
+                carrelloDAO.doUpdate(existingItem);
+            } else {
+                // L'item è completamente nuovo
+                Carrello newItem = new Carrello();
+                newItem.setClienteID(user.getClienteID());
+                newItem.setProdottoID(productId);
+                newItem.setQuantita(1);
+                newItem.setBuildID(build.getBuildID());
+                carrelloDAO.doSave(newItem);
+            }
+        }
     }
 }
