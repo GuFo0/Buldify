@@ -209,19 +209,6 @@
                         <input type="text" id="cap" name="cap" value="${sessionScope.user.cap}" required pattern="[0-9]{5}">
                     </div>
                 </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="citta">Città</label>
-                        <input type="text" id="citta" name="citta" value="${sessionScope.user.citta}" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="provincia">Provincia</label>
-                        <input type="text" id="provincia" name="provincia" value="${sessionScope.user.provincia}" required>
-                    </div>
-                </div>
-
                 <div class="payment-method">
                     <p>Metodo di Pagamento: Carta di Credito (simulato)</p>
                 </div>
