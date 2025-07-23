@@ -40,6 +40,28 @@
             <% } %>
         </tbody>
     </table>
+
+<%
+    Cliente user = (Cliente) session.getAttribute("user");
+    if (user == null) {
+        response.sendRedirect(request.getContextPath() + "/auth");
+        return;
+    }
+%>
+
+    <h3>Dati personali</h3>
+<ul>
+    <li><strong>Nome:</strong> <%= user.getNome() %></li>
+    <li><strong>Cognome:</strong> <%= user.getCognome() %></li>
+    <li><strong>Email:</strong> <%= user.getEmail() %></li>
+    <li><strong>Telefono:</strong> <%= user.getTelefono() %></li>
+    <li><strong>Indirizzo:</strong> <%= user.getIndirizzo() %></li>
+    <li><strong>CAP:</strong> <%= user.getCAP() %></li>
+</ul>
+
+<form action="<%= request.getContextPath() %>/profilo/edit" method="get">
+    <button type="submit">Modifica Profilo</button>
+</form>
 <%
     }
 %>
