@@ -16,13 +16,14 @@
     <label for="buildName">Nome della tua Build:</label>
     <input type="text" id="buildName" name="buildName" required placeholder="Es. La mia postazione da gaming">
 
-    <%-- CPU --%>
+      <%-- CPU --%>
     <div class="configurator-row">
         <label for="cpu">CPU:</label>
         <select id="cpu" name="cpu" class="component-select" required>
             <option value="">-- Seleziona una CPU --</option>
             <c:forEach items="${cpus}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
+                <%-- Aggiungiamo l'attributo data-socket per la compatibilità --%>
+                <option value="${item.prodottoID}" data-price="${item.prezzo}" data-socket="${item.socket}">${item.nome}</option>
             </c:forEach>
         </select>
         <span class="price-display" id="price-cpu">€0.00</span>
@@ -64,29 +65,26 @@
         <span class="price-display" id="price-psu">€0.00</span>
     </div>
 
-    <%-- Motherboard --%>
+    <%-- Motherboard (inizialmente disabilitata) --%>
     <div class="configurator-row">
         <label for="mobo">Scheda Madre:</label>
-        <select id="mobo" name="mobo" class="component-select" required>
-            <option value="">-- Seleziona una Scheda Madre --</option>
-            <c:forEach items="${mobos}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
-            </c:forEach>
+        <select id="mobo" name="mobo" class="component-select" required disabled>
+            <option value="">-- Prima seleziona una CPU --</option>
+            <%-- Le opzioni verranno popolate da AJAX --%>
         </select>
         <span class="price-display" id="price-mobo">€0.00</span>
     </div>
 
-    <%-- Case --%>
+    <%-- Case (inizialmente disabilitato) --%>
     <div class="configurator-row">
-        <label for="case">Case:</label>
-        <select id="case" name="case" class="component-select" required>
-            <option value="">-- Seleziona una Case --</option>
-            <c:forEach items="${cases}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
-            </c:forEach>
+        <label for="casepc">Case:</label>
+        <select id="casepc" name="casepc" class="component-select" required disabled>
+            <option value="">-- Prima seleziona una Scheda Madre --</option>
+            <%-- Le opzioni verranno popolate da AJAX --%>
         </select>
-        <span class="price-display" id="price-case">€0.00</span>
+        <span class="price-display" id="price-casepc">€0.00</span>
     </div>
+
 
     <%-- Storage --%>
     <div class="configurator-row">
@@ -149,8 +147,6 @@
     </div>
 
 
-    <%-- TODO  Add other required component dropdowns (GPU, PSU, Case, Storage) following the same pattern --%>
-
     <div class="total-price">
         <strong>Totale: <span id="total-price-value">€0.00</span></strong>
     </div>
@@ -158,50 +154,13 @@
     <button type="submit" class="button" style="margin-top: 20px;">Salva la mia Build</button>
 </form>
 
+<script src="${pageContext.request.contextPath}/static/js/build-configurator.js"></script>
+
+<%-- 2. Avvia lo script quando la pagina è pronta, passando il contextPath --%>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const componentSelects = document.querySelectorAll('.component-select');
-        const totalPriceElem = document.getElementById('total-price-value');
-
-        function updatePrices() {
-            let total = 0;
-            componentSelects.forEach(select => {
-                const selectedOption = select.options[select.selectedIndex];
-                const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
-
-                // Update individual price display
-                const priceDisplayId = 'price-' + select.id;
-                const priceDisplayElem = document.getElementById(priceDisplayId);
-                if (priceDisplayElem) {
-                    priceDisplayElem.textContent = '€' + price.toFixed(2);
-                }
-
-                total += price;
-            });
-            totalPriceElem.textContent = '€' + total.toFixed(2);
-        }
-
-        componentSelects.forEach(select => {
-            select.addEventListener('change', function() {
-                updatePrices();
-
-                // --- PLACEHOLDER FOR FUTURE AJAX COMPATIBILITY CHECK ---
-                // When a CPU is selected, you would make an AJAX call here.
-                // For example, if the select.id is 'cpu':
-                if (select.id === 'cpu') {
-                    const selectedCpuId = select.value;
-                    console.log('CPU ' + selectedCpuId + ' selected. Time to fetch compatible motherboards via AJAX!');
-                    // fetch('/api/compatible-mobos?cpuId=' + selectedCpuId)
-                    //     .then(response => response.json())
-                    //     .then(data => {
-                    //         // Code to update the motherboard dropdown options
-                    //     });
-                }
-            });
-        });
-
-        // Initial calculation on page load
-        updatePrices();
+        // Chiama la funzione definita nel file esterno e le passa il contextPath
+        initializeConfigurator('${pageContext.request.contextPath}');
     });
 </script>
 

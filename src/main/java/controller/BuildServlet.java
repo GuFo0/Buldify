@@ -11,6 +11,8 @@ import model.bean.*;
 import model.dao.BuildDAO;
 import model.dao.BuildPrivataDAO;
 import model.dao.ProdottoDAO;
+import model.dao.ProdottoDettagliatoDAO;
+
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -23,6 +25,7 @@ public class BuildServlet extends HttpServlet {
     private final BuildDAO buildDAO = new BuildDAO();
     private final ProdottoDAO prodottoDAO = new ProdottoDAO();
     private final BuildPrivataDAO buildPrivataDAO = new BuildPrivataDAO();
+    private final ProdottoDettagliatoDAO prodottoDettagliatoDAO = new ProdottoDettagliatoDAO();
     // CostruzioneDAO non è più necessario e viene rimosso
 
     @Override
@@ -105,12 +108,14 @@ public class BuildServlet extends HttpServlet {
     }
 
     private void showConfigurator(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // Per il filtro di compatibilità
+        req.setAttribute("cpus", prodottoDettagliatoDAO.doRetrieveAllCPUsWithDetails());
+        req.setAttribute("mobos", prodottoDettagliatoDAO.doRetrieveAllMotherboardsWithDetails());
+
         // Recupera tutti i componenti per i menu a tendina del configuratore
-        req.setAttribute("cpus", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.CPU));
         req.setAttribute("gpus", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.GPU));
         req.setAttribute("rams", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.RAM));
         req.setAttribute("psus", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.PSU));
-        req.setAttribute("mobos", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.SchedaMadre));
         req.setAttribute("cases", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.CasePC));
         req.setAttribute("storage", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.Archiviazione));
         req.setAttribute("headsets", prodottoDAO.doRetrieveByPerifericaCategory(Periferica.CategoriaPeriferica.Cuffie));
