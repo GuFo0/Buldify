@@ -104,20 +104,20 @@ public class DBPopulator {
         System.out.print("Populating Prodotti using LeafTableCreator... ");
 
         // Hardware
-        createdProdotti.add(leafTableCreator.createCpu("AMD Ryzen 7 7800X3D", "CPU potente per gaming", 449.00, "AMD", 20, 0, "/img/cpu.jpg", "B650", 4.2f, 8, "AM5", 96));
-        createdProdotti.add(leafTableCreator.createGpu("NVIDIA GeForce RTX 4070", "GPU performante per 1440p", 649.99, "NVIDIA", 15, 0, "/img/gpu.jpg", 12, 5888));
-        createdProdotti.add(leafTableCreator.createRam("Corsair Vengeance DDR5 32GB", "Kit RAM veloce per AMD Expo", 129.99, "Corsair", 50, 10, "/img/ram.jpg", "DDR5", 32, 6000));
-        createdProdotti.add(leafTableCreator.createPsu("Seasonic FOCUS Plus Gold 750W", "Alimentatore modulare affidabile", 109.99, "Seasonic", 30, 0, "/img/psu.jpg", 750, "80+ Gold"));
-        createdProdotti.add(leafTableCreator.createSchedaMadre("ASUS ROG STRIX B650-A", "Scheda madre ATX per AM5", 279.99, "ASUS", 25, 0, "/img/mobo.jpg", "AM5", "ATX"));
-        createdProdotti.add(leafTableCreator.createCasePc("NZXT H5 Flow", "Case mid-tower con buon airflow", 94.99, "NZXT", 40, 0, "/img/case.jpg", "ATX", false));
-        createdProdotti.add(leafTableCreator.createSsd("Samsung 980 Pro 1TB", "SSD NVMe ultra-veloce PCIe 4.0", 99.99, "Samsung", 100, 5, "/img/ssd.jpg", 1000, 7000, "NVMe"));
-        createdProdotti.add(leafTableCreator.createHdd("Seagate Barracuda 2TB", "HDD per archiviazione di massa", 54.99, "Seagate", 80, 0, "/img/hdd.jpg", 2000, 150, 7200));
+        createdProdotti.add(leafTableCreator.createCpu("AMD Ryzen 7 7800X3D", "CPU potente per gaming", 449.00, "AMD", 20, 0, "/img/cpu.png", "B650", 4.2f, 8, "AM5", 96));
+        createdProdotti.add(leafTableCreator.createGpu("NVIDIA GeForce RTX 4070", "GPU performante per 1440p", 649.99, "NVIDIA", 15, 0, "/img/gpu.png", 12, 5888));
+        createdProdotti.add(leafTableCreator.createRam("Corsair Vengeance DDR5 32GB", "Kit RAM veloce per AMD Expo", 129.99, "Corsair", 50, 10, "/img/ram.png", "DDR5", 32, 6000));
+        createdProdotti.add(leafTableCreator.createPsu("Seasonic FOCUS Plus Gold 750W", "Alimentatore modulare affidabile", 109.99, "Seasonic", 30, 0, "/img/psu.png", 750, "80+ Gold"));
+        createdProdotti.add(leafTableCreator.createSchedaMadre("ASUS ROG STRIX B650-A", "Scheda madre ATX per AM5", 279.99, "ASUS", 25, 0, "/img/mobo.png", "AM5", "ATX"));
+        createdProdotti.add(leafTableCreator.createCasePc("NZXT H5 Flow", "Case mid-tower con buon airflow", 94.99, "NZXT", 40, 0, "/img/case.png", "ATX", false));
+        createdProdotti.add(leafTableCreator.createSsd("Samsung 980 Pro 1TB", "SSD NVMe ultra-veloce PCIe 4.0", 99.99, "Samsung", 100, 5, "/img/ssd.png", 1000, 7000, "NVMe"));
+        createdProdotti.add(leafTableCreator.createHdd("Seagate Barracuda 2TB", "HDD per archiviazione di massa", 54.99, "Seagate", 80, 0, "/img/hdd.png", 2000, 150, 7200));
 
         // Periferiche
-        createdProdotti.add(leafTableCreator.createMouse("Logitech G Pro X Superlight", "Mouse da gaming wireless ultraleggero", 149.99, "Logitech", 60, 0, "/img/mouse.jpg", 5, 25600));
-        createdProdotti.add(leafTableCreator.createTastiera("Razer Huntsman V2", "Tastiera meccanica con switch ottici", 199.99, "Razer", 45, 15, "/img/keyboard.jpg", "Full-size", "Ottico-meccanica"));
-        createdProdotti.add(leafTableCreator.createMonitor("LG 27GP850 UltraGear", "Monitor 1440p 165Hz IPS", 449.99, "LG", 35, 0, "/img/monitor.jpg", 165, "2560x1440", 27f));
-        createdProdotti.add(leafTableCreator.createCuffie("SteelSeries Arctis Nova Pro", "Cuffie wireless con cancellazione del rumore", 349.99, "SteelSeries", 28, 0, "/img/headset.jpg", "Wireless"));
+        createdProdotti.add(leafTableCreator.createMouse("Logitech G Pro X Superlight", "Mouse da gaming wireless ultraleggero", 149.99, "Logitech", 60, 0, "/img/mouse.png", 5, 25600));
+        createdProdotti.add(leafTableCreator.createTastiera("Razer Huntsman V2", "Tastiera meccanica con switch ottici", 199.99, "Razer", 45, 15, "/img/keyboard.png", "Full-size", "Ottico-meccanica"));
+        createdProdotti.add(leafTableCreator.createMonitor("LG 27GP850 UltraGear", "Monitor 1440p 165Hz IPS", 449.99, "LG", 35, 0, "/img/monitor.png", 165, "2560x1440", 27f));
+        createdProdotti.add(leafTableCreator.createCuffie("SteelSeries Arctis Nova Pro", "Cuffie wireless con cancellazione del rumore", 349.99, "SteelSeries", 28, 0, "/img/headset.png", "Wireless"));
 
         System.out.println("Done.");
     }
