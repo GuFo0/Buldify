@@ -66,6 +66,10 @@
                     <button type="submit" class="button" style="background-color: #dc3545;">Elimina</button>
                 </form>
             </c:if>
+            <form action="${pageContext.request.contextPath}/build-to-cart" method="post">
+                <input type="hidden" name="buildId" value="${build.buildID}">
+                <button type="submit" class="button" style="background-color: #28a745;">Aggiungi Build al Carrello</button>
+            </form>
         </div>
     </div>
 </div>
