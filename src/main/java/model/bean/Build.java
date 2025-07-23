@@ -19,7 +19,9 @@ public class Build {
     private Integer mouseID;
     private Integer tastieraID;
 
-    // --- Constructors ---
+    private double totalPrice; // Prezzo lordo dalla colonna del DB
+    private Double discountedPrice; // Prezzo scontato, può essere null se non c'è sconto
+
 
     public Build() {
         // Empty constructor
@@ -146,5 +148,22 @@ public class Build {
 
     public void setTastieraID(Integer tastieraID) {
         this.tastieraID = tastieraID;
+    }
+
+
+    public double getTotalPrice() {
+        return totalPrice;
+    }
+
+    public void setTotalPrice(double totalPrice) {
+        this.totalPrice = totalPrice;
+    }
+
+    public Double getDiscountedPrice() {
+        return discountedPrice;
+    }
+
+    public void setDiscountedPrice(Double discountedPrice) {
+        this.discountedPrice = discountedPrice;
     }
 }

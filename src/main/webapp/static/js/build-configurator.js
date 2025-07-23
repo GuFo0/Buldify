@@ -10,7 +10,9 @@ function initializeConfigurator(contextPath) {
         let total = 0;
         allSelects.forEach(select => {
             if (select.value) {
+                let spanPriceElement = document.getElementById(`price-${select.id}`);
                 const selectedOption = select.options[select.selectedIndex];
+                spanPriceElement.textContent = '€' + selectedOption.getAttribute('data-price');
                 total += parseFloat(selectedOption.getAttribute('data-price')) || 0;
             }
         });

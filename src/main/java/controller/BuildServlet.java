@@ -138,7 +138,7 @@ public class BuildServlet extends HttpServlet {
         newBuild.setRamID(Integer.parseInt(req.getParameter("ram")));
         newBuild.setPsuID(Integer.parseInt(req.getParameter("psu")));
         newBuild.setSchedaMadreID(Integer.parseInt(req.getParameter("mobo")));
-        newBuild.setCasePcID(Integer.parseInt(req.getParameter("case")));
+        newBuild.setCasePcID(Integer.parseInt(req.getParameter("casepc")));
         newBuild.setArchiviazioneID(Integer.parseInt(req.getParameter("storage")));
 
         // Gestisce le periferiche opzionali

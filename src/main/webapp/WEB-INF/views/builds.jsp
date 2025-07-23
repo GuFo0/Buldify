@@ -29,9 +29,25 @@
             <h3>${build.nome}</h3>
 
             <%-- Il prezzo ora è dinamico e calcolato correttamente --%>
-            <p class="price">
-                <fmt:formatNumber value="${totalPrice}" type="currency" currencySymbol="€" />
-            </p>
+               <h3>${build.nome}</h3>
+
+        <p class="price">
+            <%-- Se il prezzo scontato è diverso da quello totale (e non è nullo), mostra entrambi --%>
+            <c:if test="${build.discountedPrice != null && build.discountedPrice < build.totalPrice}">
+                <span style="text-decoration: line-through; color: #6c757d; font-size: 0.8em;">
+                    <fmt:formatNumber value="${build.totalPrice}" type="currency" currencySymbol="€" />
+                </span>
+                <br>
+                <fmt:formatNumber value="${build.discountedPrice}" type="currency" currencySymbol="€" />
+            </c:if>
+
+            <%-- Altrimenti, mostra solo il prezzo normale --%>
+            <c:if test="${build.discountedPrice == null || build.discountedPrice >= build.totalPrice}">
+                <fmt:formatNumber value="${build.totalPrice}" type="currency" currencySymbol="€" />
+            </c:if>
+        </p>
+
+        <a href="${pageContext.request.contextPath}/build/details?id=${build.buildID}" class="button">Visualizza Dettagli</a>
 
             <a href="${pageContext.request.contextPath}/build/details?id=${build.buildID}" class="button">Visualizza Dettagli</a>
         </div>
