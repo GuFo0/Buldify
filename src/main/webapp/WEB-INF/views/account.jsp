@@ -18,6 +18,16 @@
     List<Ordine> orders = (List<Ordine>) request.getAttribute("orders");
     NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance(Locale.ITALY);
     SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+
+    // AGGIUNTA: Gestione messaggi di successo
+    String success = request.getParameter("success");
+    String message = null;
+
+    if ("profile".equals(success)) {
+        message = "Profilo aggiornato con successo!";
+    } else if ("password".equals(success)) {
+        message = "Password cambiata con successo!";
+    }
 %>
 
 <style>
@@ -237,11 +247,12 @@
                 <li><strong>Nome:</strong> <span><%= user.getNome() %></span></li>
                 <li><strong>Cognome:</strong> <span><%= user.getCognome() %></span></li>
                 <li><strong>Email:</strong> <span><%= user.getEmail() %></span></li>
-                <li><strong>Telefono:</strong> <span><%= user.getTelefono() == null ? "Non specificato" : user.getTelefono() %></span></li>
-                <li><strong>Indirizzo:</strong> <span><%= user.getIndirizzo() == null ? "Non specificato" : user.getIndirizzo() %></span></li>
-                <li><strong>CAP:</strong> <span><%= user.getCAP() == null ? "Non specificato" : user.getCAP() %></span></li>
+                <li><strong>Telefono:</strong> <span><%= user.getTelefono() %></span></li>
+                <li><strong>Indirizzo:</strong> <span><%= user.getIndirizzo() %></span></li>
+                <li><strong>CAP:</strong> <span><%= user.getCap() %></span></li>
             </ul>
-            <form action="<%= request.getContextPath() %>/profilo/edit" method="get" class="edit-profile-form">
+            <form action="<%= request.getContextPath() %>/account" method="get" class="edit-profile-form">
+                <input type="hidden" name="action" value="edit">
                 <button type="submit" class="btn">Modifica Profilo</button>
             </form>
         </section>

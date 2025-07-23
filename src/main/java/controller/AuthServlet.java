@@ -85,6 +85,9 @@ public class AuthServlet extends HttpServlet {
         newCliente.setNome(req.getParameter("nome"));
         newCliente.setCognome(req.getParameter("cognome"));
         newCliente.setEmail(req.getParameter("email"));
+        newCliente.setIndirizzo(req.getParameter("indirizzo"));
+        newCliente.setCap(req.getParameter("cap"));
+        newCliente.setTelefono(req.getParameter("telefono"));
 
         // --- HASH THE PASSWORD BEFORE SAVING ---
         String plaintextPassword = req.getParameter("password");
