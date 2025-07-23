@@ -149,7 +149,7 @@
                 <label for="indirizzo">Indirizzo</label>
                 <input type="text" id="indirizzo" name="indirizzo" value="<%= user.getIndirizzo() %>">
             </div>
-                /*guglielmo a gaytime*/
+
             <div class="form-group">
                 <label for="cap">CAP</label>
                 <input type="text" id="cap" name="cap" value="<%= user.getCap() %>">
