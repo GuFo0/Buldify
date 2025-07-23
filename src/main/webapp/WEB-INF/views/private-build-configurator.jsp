@@ -3,160 +3,358 @@
 <%@ include file="header.jspf" %>
 
 <style>
-    .configurator-row { display: flex; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
-    .configurator-row label { font-weight: bold; width: 150px; }
-    .configurator-row select { flex: 1; padding: 8px; }
-    .configurator-row .price-display { width: 100px; text-align: right; font-weight: bold; }
-    .total-price { text-align: right; font-size: 1.8em; margin-top: 20px; }
+    /* Stili specifici per il configuratore, per mantenerli interni come richiesto */
+    .configurator-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 20px;
+    }
+
+    .configurator-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .configurator-title {
+        font-size: 2.5rem;
+        background: linear-gradient(to right, var(--violet-400), var(--violet-200));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+
+    .configurator-description {
+        color: var(--text-secondary);
+        font-size: 1.2rem;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .build-form {
+        background: var(--bg-card);
+        border-radius: 16px;
+        padding: 30px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .build-name-group {
+        margin-bottom: 30px;
+    }
+
+    .build-name-label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    .build-name-input {
+        width: 100%;
+        padding: 14px 18px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        transition: all 0.3s;
+    }
+
+    .build-name-input:focus {
+        border-color: var(--violet-500);
+        box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.2);
+        outline: none;
+    }
+
+    .configurator-section {
+        margin-bottom: 30px;
+    }
+
+    .configurator-section .section-title {
+        font-size: 1.4rem;
+        color: var(--violet-300);
+        margin-bottom: 1.5rem;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--violet-700);
+    }
+
+    .component-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .component-group {
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s;
+    }
+
+    .component-group:hover {
+        border-color: var(--violet-500);
+        box-shadow: 0 5px 15px rgba(138, 43, 226, 0.1);
+    }
+
+    .component-label {
+        display: block;
+        margin-bottom: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .component-select {
+        width: 100%;
+        padding: 12px 15px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-size: 1rem;
+        margin-bottom: 15px;
+        transition: all 0.3s;
+    }
+
+    .component-select:focus {
+        border-color: var(--violet-500);
+        box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.2);
+        outline: none;
+    }
+
+    .component-select:disabled {
+        background-color: var(--gray-800);
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .price-display {
+        text-align: right;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--violet-300);
+    }
+
+    .total-section {
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        padding: 25px;
+        border: 2px solid var(--violet-700);
+        margin-top: 30px;
+        text-align: center;
+    }
+
+    .total-label {
+        font-size: 1.3rem;
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+    }
+
+    .total-price-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--violet-300);
+        margin-bottom: 20px;
+    }
+
+    /* Stile base per il bottone, necessario per .save-build-btn */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 14px 28px;
+        background: var(--violet-600);
+        color: white;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(138, 43, 226, 0.3);
+    }
+
+    .btn:hover {
+        background: var(--violet-500);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(138, 43, 226, 0.4);
+    }
+
+    .save-build-btn {
+        padding: 16px 40px;
+        font-size: 1.2rem;
+        /* Eredita da .btn e aggiunge/sovrascrive */
+    }
+
+    @media (max-width: 768px) {
+        .component-grid {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
 
-<h1>Crea la Tua Build</h1>
-
-<form action="${pageContext.request.contextPath}/build/create" method="post">
-    <label for="buildName">Nome della tua Build:</label>
-    <input type="text" id="buildName" name="buildName" required placeholder="Es. La mia postazione da gaming">
-
-      <%-- CPU --%>
-    <div class="configurator-row">
-        <label for="cpu">CPU:</label>
-        <select id="cpu" name="cpu" class="component-select" required>
-            <option value="">-- Seleziona una CPU --</option>
-            <c:forEach items="${cpus}" var="item">
-                <%-- Aggiungiamo l'attributo data-socket per la compatibilità --%>
-                <option value="${item.prodottoID}" data-price="${item.prezzo}" data-socket="${item.socket}">${item.nome}</option>
-            </c:forEach>
-        </select>
-        <span class="price-display" id="price-cpu">€0.00</span>
+<div class="configurator-container">
+    <div class="configurator-header">
+        <h1 class="configurator-title">Crea la Tua Build</h1>
+        <p class="configurator-description">Costruisci il PC perfetto per le tue esigenze con il nostro configuratore avanzato</p>
     </div>
 
-    <%-- GPU --%>
-    <div class="configurator-row">
-        <label for="gpu">GPU:</label>
-        <select id="gpu" name="gpu" class="component-select" required>
-            <option value="">-- Seleziona una GPU --</option>
-            <c:forEach items="${gpus}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
-            </c:forEach>
-        </select>
-        <span class="price-display" id="price-gpu">€0.00</span>
-    </div>
+    <form action="${pageContext.request.contextPath}/build/create" method="post" class="build-form">
+        <div class="build-name-group">
+            <label for="buildName" class="build-name-label">Nome della tua Build:</label>
+            <input type="text" id="buildName" name="buildName" class="build-name-input" required placeholder="Es. La mia postazione da gaming">
+        </div>
 
-    <%-- RAM --%>
-    <div class="configurator-row">
-        <label for="ram">RAM:</label>
-        <select id="ram" name="ram" class="component-select" required>
-            <option value="">-- Seleziona la RAM --</option>
-            <c:forEach items="${rams}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
-            </c:forEach>
-        </select>
-        <span class="price-display" id="price-ram">€0.00</span>
-    </div>
+        <div class="configurator-section">
+            <h2 class="section-title">Componenti Principali</h2>
+            <div class="component-grid">
+                <%-- CPU --%>
+                <div class="component-group">
+                    <label for="cpu" class="component-label">Processore (CPU):</label>
+                    <select id="cpu" name="cpu" class="component-select" required>
+                        <option value="">-- Seleziona una CPU --</option>
+                        <c:forEach items="${cpus}" var="item">
+                            <option value="${item.prodottoID}" data-price="${item.prezzo}" data-socket="${item.socket}">${item.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-cpu">€0.00</div>
+                </div>
 
-    <%-- PSU --%>
-    <div class="configurator-row">
-        <label for="psu">PSU:</label>
-        <select id="psu" name="psu" class="component-select" required>
-            <option value="">-- Seleziona la PSU --</option>
-            <c:forEach items="${psus}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
-            </c:forEach>
-        </select>
-        <span class="price-display" id="price-psu">€0.00</span>
-    </div>
+                <%-- Motherboard (inizialmente disabilitata) --%>
+                <div class="component-group">
+                    <label for="mobo" class="component-label">Scheda Madre:</label>
+                    <select id="mobo" name="mobo" class="component-select" required disabled>
+                        <option value="">-- Prima seleziona una CPU --</option>
+                        <%-- Le opzioni verranno popolate da AJAX --%>
+                    </select>
+                    <div class="price-display" id="price-mobo">€0.00</div>
+                </div>
 
-    <%-- Motherboard (inizialmente disabilitata) --%>
-    <div class="configurator-row">
-        <label for="mobo">Scheda Madre:</label>
-        <select id="mobo" name="mobo" class="component-select" required disabled>
-            <option value="">-- Prima seleziona una CPU --</option>
-            <%-- Le opzioni verranno popolate da AJAX --%>
-        </select>
-        <span class="price-display" id="price-mobo">€0.00</span>
-    </div>
+                <%-- GPU --%>
+                <div class="component-group">
+                    <label for="gpu" class="component-label">Scheda Video (GPU):</label>
+                    <select id="gpu" name="gpu" class="component-select" required>
+                        <option value="">-- Seleziona una GPU --</option>
+                        <c:forEach items="${gpus}" var="item">
+                            <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-gpu">€0.00</div>
+                </div>
 
-    <%-- Case (inizialmente disabilitato) --%>
-    <div class="configurator-row">
-        <label for="casepc">Case:</label>
-        <select id="casepc" name="casepc" class="component-select" required disabled>
-            <option value="">-- Prima seleziona una Scheda Madre --</option>
-            <%-- Le opzioni verranno popolate da AJAX --%>
-        </select>
-        <span class="price-display" id="price-casepc">€0.00</span>
-    </div>
+                <%-- RAM --%>
+                <div class="component-group">
+                    <label for="ram" class="component-label">Memoria (RAM):</label>
+                    <select id="ram" name="ram" class="component-select" required>
+                        <option value="">-- Seleziona la RAM --</option>
+                        <c:forEach items="${rams}" var="item">
+                            <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-ram">€0.00</div>
+                </div>
 
+                <%-- Archiviazione --%>
+                <div class="component-group">
+                    <label for="storage" class="component-label">Archiviazione:</label>
+                    <select id="storage" name="storage" class="component-select" required>
+                        <option value="">-- Seleziona un'archiviazione --</option>
+                        <c:forEach items="${storage}" var="item">
+                            <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-storage">€0.00</div>
+                </div>
 
-    <%-- Storage --%>
-    <div class="configurator-row">
-        <label for="storage">Archiviazione:</label>
-        <select id="storage" name="storage" class="component-select" required>
-            <option value="">-- Seleziona un'archiviazione --</option>
-            <c:forEach items="${storage}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
-            </c:forEach>
-        </select>
-        <span class="price-display" id="price-storage">€0.00</span>
-    </div>
+                <%-- Case (inizialmente disabilitato) --%>
+                <div class="component-group">
+                    <label for="casepc" class="component-label">Case PC:</label>
+                    <select id="casepc" name="casepc" class="component-select" required disabled>
+                        <option value="">-- Prima seleziona una Scheda Madre --</option>
+                        <%-- Le opzioni verranno popolate da AJAX --%>
+                    </select>
+                    <div class="price-display" id="price-casepc">€0.00</div>
+                </div>
 
-    <%-- Headset --%>
-    <div class="configurator-row">
-        <label for="headset">Cuffie:</label>
-        <select id="headset" name="headset" class="component-select">
-            <option value="">-- Seleziona un paio di cuffie --</option>
-            <c:forEach items="${headsets}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
-            </c:forEach>
-        </select>
-        <span class="price-display" id="price-headset">€0.00</span>
-    </div>
+                <%-- PSU --%>
+                <div class="component-group">
+                    <label for="psu" class="component-label">Alimentatore (PSU):</label>
+                    <select id="psu" name="psu" class="component-select" required>
+                        <option value="">-- Seleziona la PSU --</option>
+                        <c:forEach items="${psus}" var="item">
+                            <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-psu">€0.00</div>
+                </div>
+            </div>
+        </div>
 
-    <%-- Monitor --%>
-    <div class="configurator-row">
-        <label for="monitor">Monitor:</label>
-        <select id="monitor" name="monitor" class="component-select">
-            <option value="">-- Seleziona un monitor --</option>
-            <c:forEach items="${monitors}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
-            </c:forEach>
-        </select>
-        <span class="price-display" id="price-monitor">€0.00</span>
-    </div>
+        <div class="configurator-section">
+            <h2 class="section-title">Periferiche (Opzionali)</h2>
+            <div class="component-grid">
+                <%-- Monitor --%>
+                <div class="component-group">
+                    <label for="monitor" class="component-label">Monitor:</label>
+                    <select id="monitor" name="monitor" class="component-select">
+                        <option value="">-- Nessun monitor --</option>
+                        <c:forEach items="${monitors}" var="item">
+                            <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-monitor">€0.00</div>
+                </div>
 
-    <%-- Mouse --%>
-    <div class="configurator-row">
-        <label for="mouse">Mouse:</label>
-        <select id="mouse" name="mouse" class="component-select">
-            <option value="">-- Seleziona un mouse --</option>
-            <c:forEach items="${mouses}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
-            </c:forEach>
-        </select>
-        <span class="price-display" id="price-mouse">€0.00</span>
-    </div>
+                <%-- Tastiera --%>
+                <div class="component-group">
+                    <label for="keyboard" class="component-label">Tastiera:</label>
+                    <select id="keyboard" name="keyboard" class="component-select">
+                        <option value="">-- Nessuna tastiera --</option>
+                        <c:forEach items="${keyboards}" var="item">
+                            <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-keyboard">€0.00</div>
+                </div>
 
-    <%-- Keyboard --%>
-    <div class="configurator-row">
-        <label for="keyboard">Tastiera:</label>
-        <select id="keyboard" name="keyboard" class="component-select">
-            <option value="">-- Seleziona una tastiera --</option>
-            <c:forEach items="${keyboards}" var="item">
-                <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
-            </c:forEach>
-        </select>
-        <span class="price-display" id="price-keyboard">€0.00</span>
-    </div>
+                <%-- Mouse --%>
+                <div class="component-group">
+                    <label for="mouse" class="component-label">Mouse:</label>
+                    <select id="mouse" name="mouse" class="component-select">
+                        <option value="">-- Nessun mouse --</option>
+                        <c:forEach items="${mouses}" var="item">
+                            <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-mouse">€0.00</div>
+                </div>
 
+                <%-- Cuffie --%>
+                <div class="component-group">
+                    <label for="headset" class="component-label">Cuffie:</label>
+                    <select id="headset" name="headset" class="component-select">
+                        <option value="">-- Nessun paio di cuffie --</option>
+                        <c:forEach items="${headsets}" var="item">
+                            <option value="${item.prodottoID}" data-price="${item.prezzo}">${item.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-headset">€0.00</div>
+                </div>
+            </div>
+        </div>
 
-    <div class="total-price">
-        <strong>Totale: <span id="total-price-value">€0.00</span></strong>
-    </div>
-
-    <button type="submit" class="button" style="margin-top: 20px;">Salva la mia Build</button>
-</form>
+        <div class="total-section">
+            <div class="total-label">Totale della tua build:</div>
+            <div class="total-price-value" id="total-price-value">€0.00</div>
+            <button type="submit" class="btn save-build-btn">Salva la mia Build</button>
+        </div>
+    </form>
+</div>
 
 <script src="${pageContext.request.contextPath}/static/js/build-configurator.js"></script>
-
-<%-- 2. Avvia lo script quando la pagina è pronta, passando il contextPath --%>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Chiama la funzione definita nel file esterno e le passa il contextPath

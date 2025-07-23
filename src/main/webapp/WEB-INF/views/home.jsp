@@ -12,39 +12,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Buildify - Home</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css" />
-    <style>
-        /* Stili temporanei da spostare in CSS */
-        .hero-section {
-            padding: 5rem 0;
-            background: linear-gradient(135deg, var(--violet-700), var(--violet-900));
-            text-align: center;
-            margin-bottom: 3rem;
-            border-radius: 0 0 20px 20px;
-        }
-
-        .hero-section h1 {
-            font-size: 3.5rem;
-            margin-bottom: 1rem;
-            color: white;
-        }
-
-        .hero-section p {
-            font-size: 1.5rem;
-            color: var(--text-secondary);
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .no-products-message {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 3rem;
-            background: var(--bg-card);
-            border-radius: 12px;
-            border: 1px dashed var(--violet-500);
-            color: var(--text-secondary);
-        }
-    </style>
 </head>
 <body>
 <div class="page-container">
@@ -55,7 +22,7 @@
             <p>Il posto migliore per trovare componenti e costruire il PC dei tuoi sogni.</p>
             <div class="hero-cta" style="margin-top: 2rem;">
                 <a href="#featured-products" class="btn">Scopri i prodotti</a>
-                <a href="${pageContext.request.contextPath}/catalogo" class="btn btn-outline">Esplora catalogo</a>
+                <a href="${pageContext.request.contextPath}/products" class="btn btn-outline">Esplora catalogo</a>
             </div>
         </div>
     </section>
@@ -63,10 +30,6 @@
     <main class="main-content">
         <!-- Sezione Prodotti in Evidenza -->
         <section id="featured-products" class="featured-products-section">
-            <div class="section-header">
-                <h2 class="section-title">Prodotti in Evidenza</h2>
-                <a href="${pageContext.request.contextPath}/catalogo" class="btn btn-outline">Vedi tutti</a>
-            </div>
 
             <div class="product-grid">
                 <%
