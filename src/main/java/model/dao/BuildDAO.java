@@ -28,8 +28,14 @@ public class BuildDAO {
         build.setMonitorID((Integer) rs.getObject("MonitorID"));
         build.setMouseID((Integer) rs.getObject("MouseID"));
         build.setTastieraID((Integer) rs.getObject("TastieraID"));
+        build.setTotalPrice(rs.getDouble("TotalPrice")); // Prezzo lordo
+
+        if (hasColumn(rs, "FinalPrice")) {
+            build.setDiscountedPrice(rs.getDouble("FinalPrice"));
+        }
         return build;
     }
+
 
     public List<Build> doRetrieveAll() {
         try (Connection con = ConPool.getConnection()) {
@@ -128,20 +134,32 @@ public class BuildDAO {
         }
     }
 
+
     public List<Build> doRetrieveAllWithComponents() {
-        try (Connection con = ConPool.getConnection()) {
-            // La query è ora molto più semplice, non sono necessari JOIN
-            PreparedStatement ps = con.prepareStatement("SELECT * FROM Build");
-            ResultSet rs = ps.executeQuery();
-            List<Build> list = new ArrayList<>();
+        List<Build> builds = new ArrayList<>();
+
+        // --- MODIFICA CHIAVE: Aggiungiamo il calcolo del prezzo finale ---
+        // Questa query ora è identica a quella usata per recuperare tutte le build
+        // nel metodo doRetrieveFiltered, ma senza i filtri.
+        String query = "SELECT b.*, " +
+                       "b.TotalPrice * (1 - IFNULL(bp.Sconto, 0) / 100) AS FinalPrice " +
+                       "FROM Build b " +
+                       "LEFT JOIN BuildPubblica bp ON b.BuildID = bp.BuildPubblicaID";
+
+        try (Connection con = ConPool.getConnection();
+             PreparedStatement ps = con.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
+
             while (rs.next()) {
-                list.add(extractFromResultSet(rs));
+                // Il metodo extractFromResultSet è già in grado di leggere la colonna "FinalPrice"
+                builds.add(extractFromResultSet(rs));
             }
-            return list;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+        return builds;
     }
+
 
     /**
      * Recupera TUTTE le build pubbliche unendo la tabella Build con BuildPubblica.
@@ -182,4 +200,75 @@ public class BuildDAO {
             throw new RuntimeException(e);
         }
     }
+
+    public List<Build> doRetrieveFiltered(Double minPrice, Double maxPrice, Integer clienteId) {
+    List<Build> builds = new ArrayList<>();
+
+    // La query base ora include sempre il calcolo del prezzo finale
+    String baseQuery = "SELECT b.*, b.TotalPrice * (1 - IFNULL(bpub.Sconto, 0) / 100) AS FinalPrice " +
+                       "FROM Build b " +
+                       "LEFT JOIN BuildPubblica bpub ON b.BuildID = bpub.BuildPubblicaID "; // LEFT JOIN per includere anche le private
+
+    String whereClause = "";
+    if (clienteId != null) {
+        // Se un utente è loggato, mostra le build pubbliche O le sue build private
+        whereClause = "LEFT JOIN BuildPrivata bp ON b.BuildID = bp.BuildPrivataID " +
+                      "WHERE bpub.BuildPubblicaID IS NOT NULL OR bp.ClienteID = ? ";
+    } else {
+        // Se è un guest, mostra solo le build pubbliche
+        whereClause = "WHERE bpub.BuildPubblicaID IS NOT NULL ";
+    }
+
+    // La clausola HAVING filtra sul prezzo finale calcolato
+    StringBuilder havingClause = new StringBuilder();
+    if (minPrice != null || maxPrice != null) {
+        havingClause.append("HAVING ");
+        if (minPrice != null) {
+            havingClause.append("FinalPrice >= ? ");
+        }
+        if (minPrice != null && maxPrice != null) {
+            havingClause.append("AND ");
+        }
+        if (maxPrice != null) {
+            havingClause.append("FinalPrice <= ? ");
+        }
+    }
+
+    String finalQuery = baseQuery + whereClause + havingClause.toString();
+
+    try (Connection con = ConPool.getConnection()) {
+        PreparedStatement ps = con.prepareStatement(finalQuery);
+        int paramIndex = 1;
+        if (clienteId != null) {
+            ps.setInt(paramIndex++, clienteId);
+        }
+        if (minPrice != null) {
+            ps.setDouble(paramIndex++, minPrice);
+        }
+        if (maxPrice != null) {
+            ps.setDouble(paramIndex++, maxPrice);
+        }
+
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            builds.add(extractFromResultSet(rs));
+        }
+    } catch (SQLException e) {
+        throw new RuntimeException(e);
+    }
+    return builds;
+}
+
+    private boolean hasColumn(ResultSet rs, String columnName) throws SQLException {
+        ResultSetMetaData rsmd = rs.getMetaData();
+        int columns = rsmd.getColumnCount();
+        for (int x = 1; x <= columns; x++) {
+            if (columnName.equals(rsmd.getColumnName(x))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
 }

@@ -55,6 +55,10 @@
     <a href="${pageContext.request.contextPath}/" class="nav-btn active">Home</a>
     <a href="${pageContext.request.contextPath}/products" class="nav-btn">Prodotti</a>
     <a href="${pageContext.request.contextPath}/build/create" class="nav-btn">PC Builder</a>
+    <%-- NUOVO: Contenitore per la barra di ricerca --%>
+        <div class="search-container">
+            <input type="search" id="search-bar" placeholder="Cerca prodotti..." autocomplete="off">
+        </div>
 </nav>
 
 <main class="container">

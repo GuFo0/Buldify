@@ -509,3 +509,81 @@ body {
         font-size: 0.85rem;
     }
 }
+
+/* Stili per la barra di ricerca */
+.search-container {
+    position: relative;
+    width: 300px;
+}
+#search-bar {
+    width: 100%;
+    padding: 8px 15px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    font-size: 0.9em;
+    box-sizing: border-box;
+}
+
+/* Stili per l'Overlay */
+.search-overlay {
+    display: none; /* Nascosto di default */
+    position: fixed; /* Si posiziona rispetto alla finestra del browser */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Sfondo nero semitrasparente */
+    z-index: 998; /* Sotto il popup ma sopra tutto il resto */
+}
+
+/* Stili per il Popup dei Risultati */
+.search-popup {
+    display: none; /* Nascosto di default */
+    position: fixed;
+    top: 15%; /* Posizionato un po' più in basso dall'alto */
+    left: 50%;
+    transform: translateX(-50%); /* Centra orizzontalmente */
+    width: 90%;
+    max-width: 600px; /* Larghezza massima del popup */
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    z-index: 999; /* Sopra l'overlay */
+    max-height: 70vh; /* Altezza massima, per evitare che sia troppo lungo */
+    overflow-y: auto;
+}
+
+/* Stili per gli elementi dei risultati */
+.search-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    color: #333;
+    text-decoration: none;
+    border-bottom: 1px solid #eee;
+}
+.search-item:last-child {
+    border-bottom: none;
+}
+.search-item:hover {
+    background-color: #f4f4f9;
+}
+.search-item img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    margin-right: 15px;
+}
+.search-item .info {
+    display: flex;
+    flex-direction: column;
+}
+.search-item .info .name {
+    font-weight: bold;
+}
+.search-item .info .price {
+    font-size: 0.9em;
+    color: #28a745;
+}
