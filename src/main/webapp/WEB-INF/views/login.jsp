@@ -203,6 +203,21 @@
             </div>
 
             <div class="form-group">
+                <label for="reg-telefono">Telefono</label>
+                <input type="text" id="reg-telefono" name="telefono" required placeholder="Il tuo numero di telefono">
+            </div>
+
+            <div class="form-group">
+                <label for="reg-indirizzo">Indirizzo</label>
+                <input type="text" id="reg-indirizzo" name="indirizzo" required placeholder="Il tuo indirizzo">
+            </div>
+
+            <div class="form-group">
+                <label for="reg-cap">CAP</label>
+                <input type="text" id="reg-cap" name="cap" required placeholder="Il CAP del tuo paese">
+            </div>
+
+            <div class="form-group">
                 <label for="reg-email">Email</label>
                 <input type="email" id="reg-email" name="email" required placeholder="esempio@email.com">
             </div>

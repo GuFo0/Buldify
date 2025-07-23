@@ -52,10 +52,10 @@ public class 	ConPool {
 
 			//
 
-			p.setUrl("jdbc:mariadb://localhost/Buildify");
-			p.setDriverClassName("org.mariadb.jdbc.Driver");
-            p.setUsername("gufo");
-			p.setPassword("password");
+			p.setUrl("jdbc:mysql://localhost/Buildify");
+			p.setDriverClassName("com.mysql.cj.jdbc.Driver");
+			p.setUsername("root");
+			p.setPassword("angelo050403");
 			p.setMaxActive(100);
 			p.setInitialSize(10);
 			p.setMinIdle(10);
