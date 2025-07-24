@@ -304,7 +304,7 @@
                     <%-- SEZIONE PRODOTTI SINGOLI --%>
                 <c:forEach items="${cartData.singleItems}" var="itemMap">
                     <tr>
-                        <td><img src="${pageContext.request.contextPath}/static/images/${itemMap.prodotto.immaginePath}"
+                        <td><img src="${pageContext.request.contextPath}/static/${itemMap.prodotto.immaginePath}"
                                  alt="${itemMap.prodotto.nome}"></td>
                         <td><c:out value="${itemMap.prodotto.nome}"/></td>
                         <td><fmt:formatNumber value="${itemMap.prodotto.prezzo}" type="currency"
