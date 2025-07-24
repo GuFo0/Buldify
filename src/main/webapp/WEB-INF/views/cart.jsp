@@ -70,7 +70,7 @@
                         <c:forEach items="${cartData.singleItems}" var="itemMap">
                             <div class="cart-item">
                                 <div class="item-image">
-                                    <img src="${pageContext.request.contextPath}/static/images/${itemMap.prodotto.immaginePath}" alt="${itemMap.prodotto.nome}">
+                                    <img src="${pageContext.request.contextPath}/static/${itemMap.prodotto.immaginePath}" alt="${itemMap.prodotto.nome}">
                                 </div>
                                 <div class="item-details">
                                     <div class="item-name"><c:out value="${itemMap.prodotto.nome}"/></div>
