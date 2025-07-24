@@ -22,7 +22,7 @@
         <form action="cart" method="post">
             <input type="hidden" name="action" value="add">
             <input type="hidden" name="productId" value="<%= product.getProdottoID() %>">
-            <label for="quantity">Quantità:</label>
+            <label for="quantity">Quantit&agrave;:</label>
             <div class="quantity-selector">
                 <button type="button" class="quantity-btn minus">-</button>
                 <input type="number" id="quantity" name="quantity" value="1" min="1" class="quantity-input">
