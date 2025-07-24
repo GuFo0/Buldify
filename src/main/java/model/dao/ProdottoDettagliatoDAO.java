@@ -123,6 +123,118 @@ public class ProdottoDettagliatoDAO {
         return prodottiDettagliati;
     }
 
+    /**
+     * Recupera un singolo prodotto con tutti i suoi dettagli specifici,
+     * a prescindere dalla sua categoria.
+     * @param prodottoId L'ID del prodotto da recuperare.
+     * @return Un ProdottoDettagliato popolato con tutti i dati disponibili, o null se non trovato.
+     */
+    public ProdottoDettagliato doRetrieveByIdWithDetails(int prodottoId) {
+        ProdottoDettagliato dto = null;
+
+        // Query complessa con LEFT JOIN su tutte le tabelle di specializzazione
+        String query = "SELECT p.*, h.CategoriaHardware, pe.CategoriaPeriferica, " +
+                "cpu.Chipset, cpu.FrequenzaGHz, cpu.Core, cpu.Socket AS CpuSocket, cpu.Cache, " +
+                "gpu.VramGB, gpu.NumeroCore, " +
+                "ram.Tipo AS RamTipo, ram.DimensioneGB, ram.FrequenzaMHz, " +
+                "psu.PotenzaWatt, psu.Certificazione, " +
+                "sm.Socket AS SmSocket, sm.Formato, " +
+                "cpc.Formato AS CaseFormato, cpc.isRGB, " +
+                "a.CapacitaGB, a.VelocitaMbs, a.Tipo AS ArchiviazioneTipo, " +
+                "m.Tasti, m.DPI, " +
+                "t.Taglia, t.Tipo AS TastieraTipo, " +
+                "mon.FrequenzaHz, mon.Risoluzione, mon.DimensioneInch, " +
+                "cuf.Tipo AS CuffieTipo " +
+                "FROM Prodotto p " +
+                "LEFT JOIN Hardware h ON p.ProdottoID = h.HardwareID " +
+                "LEFT JOIN Periferica pe ON p.ProdottoID = pe.PerifericaID " +
+                "LEFT JOIN CPU cpu ON h.HardwareID = cpu.CpuID " +
+                "LEFT JOIN GPU gpu ON h.HardwareID = gpu.GpuID " +
+                "LEFT JOIN RAM ram ON h.HardwareID = ram.RamID " +
+                "LEFT JOIN PSU psu ON h.HardwareID = psu.PsuID " +
+                "LEFT JOIN SchedaMadre sm ON h.HardwareID = sm.SchedaMadreID " +
+                "LEFT JOIN CasePC cpc ON h.HardwareID = cpc.CasePcID " +
+                "LEFT JOIN Archiviazione a ON h.HardwareID = a.ArchiviazioneID " +
+                "LEFT JOIN Mouse m ON pe.PerifericaID = m.MouseID " +
+                "LEFT JOIN Tastiera t ON pe.PerifericaID = t.TastieraID " +
+                "LEFT JOIN Monitor mon ON pe.PerifericaID = mon.MonitorID " +
+                "LEFT JOIN Cuffie cuf ON pe.PerifericaID = cuf.CuffieID " +
+                "WHERE p.ProdottoID = ?";
+
+        try (Connection con = ConPool.getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setInt(1, prodottoId);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                // 1. Estrai il Prodotto base
+                Prodotto p = prodottoDAO.extractFromResultSet(rs);
+                // 2. Crea il DTO
+                dto = new ProdottoDettagliato(p);
+
+                // 3. Popola il DTO con tutti i dettagli specifici (saranno null o 0 se non applicabili)
+                dto.setCategoriaHardware(rs.getString("CategoriaHardware"));
+                dto.setCategoriaPeriferica(rs.getString("CategoriaPeriferica"));
+
+                // --- HARDWARE ---
+                // CPU
+                dto.setChipset(rs.getString("Chipset"));
+                dto.setFrequenzaGHz(rs.getFloat("FrequenzaGHz"));
+                dto.setCore(rs.getInt("Core"));
+                dto.setSocket(rs.getString("CpuSocket"));
+                dto.setCache(rs.getInt("Cache"));
+
+                // GPU
+                dto.setVramGB(rs.getInt("VramGB"));
+                dto.setNumeroCore(rs.getInt("NumeroCore"));
+
+                // RAM
+                dto.setRamTipo(rs.getString("RamTipo")); // Usa l'alias
+                dto.setDimensioneGB(rs.getInt("DimensioneGB"));
+                dto.setFrequenzaMHz(rs.getInt("FrequenzaMHz"));
+
+                // PSU
+                dto.setPotenzaWatt(rs.getInt("PotenzaWatt"));
+                dto.setCertificazione(rs.getString("Certificazione"));
+
+                // SchedaMadre
+                // Il socket viene già impostato da CPU, ma potremmo volerlo anche qui.
+                // Per evitare conflitti, la query usa alias diversi.
+                // dto.setSocket(rs.getString("SmSocket")); // Se necessario
+                dto.setFormato(rs.getString("Formato")); // Formato SchedaMadre
+
+                // CasePC
+                // dto.setFormato(rs.getString("CaseFormato")); // Se necessario distinguere da SchedaMadre
+                dto.setRGB(rs.getBoolean("isRGB"));
+
+                // Archiviazione
+                dto.setCapacitaGB(rs.getInt("CapacitaGB"));
+                dto.setVelocitaMbs(rs.getInt("VelocitaMbs"));
+                dto.setArchiviazioneTipo(rs.getString("ArchiviazioneTipo")); // Usa l'alias
+
+                // --- PERIFERICHE ---
+                // Mouse
+                dto.setTasti(rs.getInt("Tasti"));
+                dto.setDpi(rs.getInt("DPI"));
+
+                // Tastiera
+                dto.setTaglia(rs.getString("Taglia"));
+                dto.setTastieraTipo(rs.getString("TastieraTipo")); // Usa l'alias
+
+                // Monitor
+                dto.setFrequenzaHz(rs.getInt("FrequenzaHz"));
+                dto.setRisoluzione(rs.getString("Risoluzione"));
+                dto.setDimensioneInch(rs.getFloat("DimensioneInch"));
+
+                // Cuffie
+                dto.setCuffieTipo(rs.getString("CuffieTipo")); // Usa l'alias
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return dto;
+    }
 
 }
     

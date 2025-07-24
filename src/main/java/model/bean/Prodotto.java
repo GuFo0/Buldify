@@ -1,9 +1,11 @@
 package model.bean;
 
 public class Prodotto {
+    public enum CategoriaProdotto {Hardware, Periferica}
+
+
     private int ProdottoID;
 
-    ;
     private String Nome;
     private String Descrizione;
     private double Prezzo;
@@ -12,6 +14,7 @@ public class Prodotto {
     private double Sconto;
     private String ImmaginePath;
     private CategoriaProdotto CategoriaProdotto;
+
     public Prodotto() {
     }
 
@@ -98,6 +101,5 @@ public class Prodotto {
         this.CategoriaProdotto = CategoriaProdotto;
     }
 
-    public enum CategoriaProdotto {Hardware, Periferica}
 
 }
