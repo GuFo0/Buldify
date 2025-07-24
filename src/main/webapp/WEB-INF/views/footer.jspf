@@ -1,27 +1,24 @@
-</main>
-<%-- In footer.jspf --%>
+</main> <%-- Chiude il tag <main> se presente --%>
 
-
-
-<footer>
-    <p>© 2023 Buildify. Tutti i diritti riservati.</p>
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2023 Buildify. Tutti i diritti riservati.</p>
+    </div>
 </footer>
 
-
-<%-- NUOVO: Overlay e contenitore per i risultati della ricerca --%>
-<div id="search-overlay" class="search-overlay"></div>
-<div id="search-results-popup" class="search-popup">
-    <%-- I risultati verranno iniettati qui da JavaScript --%>
+<%-- Overlay e risultati ricerca --%>
+<div id="search-overlay" class="search-overlay" style="display: none;"></div>
+<div id="search-results-popup" class="search-popup" style="display: none;">
+    <%-- Risultati dinamici --%>
 </div>
 
+<%-- Scripts --%>
 <script src="${pageContext.request.contextPath}/static/js/live-search.js"></script>
 <script>
-    // Avvia lo script della ricerca live su tutte le pagine
     document.addEventListener('DOMContentLoaded', function() {
         initializeLiveSearch('${pageContext.request.contextPath}');
     });
 </script>
-<script src="${pageContext.request.contextPath}/static/js/live-search.js"></script>
 
 </body>
 </html>
