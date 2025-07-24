@@ -195,15 +195,15 @@
         }
     }
 </style>
+
 <%--
     1. Logica per determinare se siamo in modalità "Modifica" o "Crea".
-    Se l'oggetto 'buildToEdit' è stato passato dal servlet, siamo in modalità modifica.
 --%>
 <c:set var="isEditMode" value="${not empty buildToEdit}" />
 
 <div class="configurator-container">
     <div class="configurator-header">
-        <%-- 2. Titolo dinamico in base alla modalità --%>
+        <%-- 2. Titolo dinamico --%>
         <c:if test="${isEditMode}">
             <h1 class="configurator-title">Modifica la Tua Build</h1>
             <p class="configurator-description">Aggiorna i componenti della tua configurazione personalizzata.</p>
@@ -214,16 +214,14 @@
         </c:if>
     </div>
 
-    <%-- 3. L'action del form è dinamica. Invia a /build/edit o /build/create --%>
+    <%-- 3. Action del form dinamica --%>
     <form action="${pageContext.request.contextPath}/build/${isEditMode ? 'edit' : 'create'}" method="post" class="build-form">
-        <%-- Se siamo in modifica, includiamo l'ID della build in un campo nascosto --%>
         <c:if test="${isEditMode}">
             <input type="hidden" name="buildId" value="${buildToEdit.buildID}">
         </c:if>
 
         <div class="build-name-group">
             <label for="buildName" class="build-name-label">Nome della tua Build:</label>
-            <%-- Il valore del nome viene pre-popolato se siamo in modifica --%>
             <input type="text" id="buildName" name="buildName" class="build-name-input" required value="${buildToEdit.nome}" placeholder="Es. La mia postazione da gaming">
         </div>
 
@@ -236,12 +234,12 @@
                     <select id="cpu" name="cpu" class="component-select" required>
                         <option value="">-- Seleziona una CPU --</option>
                         <c:forEach items="${cpus}" var="item">
-                            <%-- 4. Logica 'selected' per preselezionare il valore corretto --%>
-                            <option value="${item.prodottoID}"
-                                    data-price="${item.prezzo}"
+                            <%-- CORREZIONE: Usiamo item.prodotto.* per i dati base --%>
+                            <option value="${item.prodotto.prodottoID}"
+                                    data-price="${item.prodotto.prezzo}"
                                     data-socket="${item.socket}"
-                                    <c:if test="${isEditMode && item.prodottoID == buildToEdit.cpuID}">selected</c:if>>
-                                ${item.nome}
+                                    <c:if test="${isEditMode && item.prodotto.prodottoID == buildToEdit.cpuID}">selected</c:if>>
+                                ${item.prodotto.nome}
                             </option>
                         </c:forEach>
                     </select>
@@ -255,15 +253,13 @@
                             <c:if test="${isEditMode}">data-selected-id="${buildToEdit.schedaMadreID}"</c:if>
                             disabled>
                         <option value="">-- Prima seleziona una CPU --</option>
-                        <%-- Le opzioni verranno popolate da AJAX. Se siamo in modifica, la JSP pre-popola tutte le opzioni,
-                             ma JS le sovrascriverà con quelle compatibili e poi riselezionerà quella giusta. --%>
                         <c:if test="${isEditMode}">
                              <c:forEach items="${mobos}" var="item">
-                                <option value="${item.prodottoID}"
-                                        data-price="${item.prezzo}"
+                                <option value="${item.prodotto.prodottoID}"
+                                        data-price="${item.prodotto.prezzo}"
                                         data-formato="${item.formato}"
-                                        <c:if test="${item.prodottoID == buildToEdit.schedaMadreID}">selected</c:if>>
-                                    ${item.nome}
+                                        <c:if test="${item.prodotto.prodottoID == buildToEdit.schedaMadreID}">selected</c:if>>
+                                    ${item.prodotto.nome}
                                 </option>
                             </c:forEach>
                         </c:if>
@@ -277,7 +273,7 @@
                     <select id="gpu" name="gpu" class="component-select" required>
                         <option value="">-- Seleziona una GPU --</option>
                         <c:forEach items="${gpus}" var="item">
-                            <option value="${item.prodottoID}" data-price="${item.prezzo}" <c:if test="${isEditMode && item.prodottoID == buildToEdit.gpuID}">selected</c:if>>${item.nome}</option>
+                            <option value="${item.prodotto.prodottoID}" data-price="${item.prodotto.prezzo}" <c:if test="${isEditMode && item.prodotto.prodottoID == buildToEdit.gpuID}">selected</c:if>>${item.prodotto.nome}</option>
                         </c:forEach>
                     </select>
                     <div class="price-display" id="price-gpu">€0.00</div>
@@ -289,7 +285,7 @@
                     <select id="ram" name="ram" class="component-select" required>
                         <option value="">-- Seleziona la RAM --</option>
                         <c:forEach items="${rams}" var="item">
-                            <option value="${item.prodottoID}" data-price="${item.prezzo}" <c:if test="${isEditMode && item.prodottoID == buildToEdit.ramID}">selected</c:if>>${item.nome}</option>
+                            <option value="${item.prodotto.prodottoID}" data-price="${item.prodotto.prezzo}" <c:if test="${isEditMode && item.prodotto.prodottoID == buildToEdit.ramID}">selected</c:if>>${item.prodotto.nome}</option>
                         </c:forEach>
                     </select>
                     <div class="price-display" id="price-ram">€0.00</div>
@@ -301,7 +297,7 @@
                     <select id="storage" name="storage" class="component-select" required>
                         <option value="">-- Seleziona un'archiviazione --</option>
                         <c:forEach items="${storage}" var="item">
-                            <option value="${item.prodottoID}" data-price="${item.prezzo}" <c:if test="${isEditMode && item.prodottoID == buildToEdit.archiviazioneID}">selected</c:if>>${item.nome}</option>
+                            <option value="${item.prodotto.prodottoID}" data-price="${item.prodotto.prezzo}" <c:if test="${isEditMode && item.prodotto.prodottoID == buildToEdit.archiviazioneID}">selected</c:if>>${item.prodotto.nome}</option>
                         </c:forEach>
                     </select>
                     <div class="price-display" id="price-storage">€0.00</div>
@@ -316,7 +312,7 @@
                         <option value="">-- Prima seleziona una Scheda Madre --</option>
                          <c:if test="${isEditMode}">
                              <c:forEach items="${cases}" var="item">
-                                <option value="${item.prodottoID}" data-price="${item.prezzo}" <c:if test="${item.prodottoID == buildToEdit.casePcID}">selected</c:if>>${item.nome}</option>
+                                <option value="${item.prodotto.prodottoID}" data-price="${item.prodotto.prezzo}" <c:if test="${item.prodotto.prodottoID == buildToEdit.casePcID}">selected</c:if>>${item.prodotto.nome}</option>
                             </c:forEach>
                         </c:if>
                     </select>
@@ -329,7 +325,7 @@
                     <select id="psu" name="psu" class="component-select" required>
                         <option value="">-- Seleziona la PSU --</option>
                         <c:forEach items="${psus}" var="item">
-                            <option value="${item.prodottoID}" data-price="${item.prezzo}" <c:if test="${isEditMode && item.prodottoID == buildToEdit.psuID}">selected</c:if>>${item.nome}</option>
+                            <option value="${item.prodotto.prodottoID}" data-price="${item.prodotto.prezzo}" <c:if test="${isEditMode && item.prodotto.prodottoID == buildToEdit.psuID}">selected</c:if>>${item.prodotto.nome}</option>
                         </c:forEach>
                     </select>
                     <div class="price-display" id="price-psu">€0.00</div>
@@ -346,12 +342,47 @@
                     <select id="monitor" name="monitor" class="component-select">
                         <option value="">-- Nessun monitor --</option>
                         <c:forEach items="${monitors}" var="item">
-                            <option value="${item.prodottoID}" data-price="${item.prezzo}" <c:if test="${isEditMode && item.prodottoID == buildToEdit.monitorID}">selected</c:if>>${item.nome}</option>
+                            <option value="${item.prodotto.prodottoID}" data-price="${item.prodotto.prezzo}" <c:if test="${isEditMode && item.prodotto.prodottoID == buildToEdit.monitorID}">selected</c:if>>${item.prodotto.nome}</option>
                         </c:forEach>
                     </select>
                     <div class="price-display" id="price-monitor">€0.00</div>
                 </div>
-                <%-- ... Fai lo stesso per Tastiera, Mouse e Cuffie ... --%>
+
+                <%-- Tastiera --%>
+                <div class="component-group">
+                    <label for="keyboard" class="component-label">Tastiera:</label>
+                    <select id="keyboard" name="keyboard" class="component-select">
+                        <option value="">-- Nessuna tastiera --</option>
+                        <c:forEach items="${keyboards}" var="item">
+                            <option value="${item.prodotto.prodottoID}" data-price="${item.prodotto.prezzo}" <c:if test="${isEditMode && item.prodotto.prodottoID == buildToEdit.tastieraID}">selected</c:if>>${item.prodotto.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-keyboard">€0.00</div>
+                </div>
+
+                <%-- Mouse --%>
+                <div class="component-group">
+                    <label for="mouse" class="component-label">Mouse:</label>
+                    <select id="mouse" name="mouse" class="component-select">
+                        <option value="">-- Nessun mouse --</option>
+                        <c:forEach items="${mouses}" var="item">
+                            <option value="${item.prodotto.prodottoID}" data-price="${item.prodotto.prezzo}" <c:if test="${isEditMode && item.prodotto.prodottoID == buildToEdit.mouseID}">selected</c:if>>${item.prodotto.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-mouse">€0.00</div>
+                </div>
+
+                <%-- Cuffie --%>
+                <div class="component-group">
+                    <label for="headset" class="component-label">Cuffie:</label>
+                    <select id="headset" name="headset" class="component-select">
+                        <option value="">-- Nessun paio di cuffie --</option>
+                        <c:forEach items="${headsets}" var="item">
+                            <option value="${item.prodotto.prodottoID}" data-price="${item.prodotto.prezzo}" <c:if test="${isEditMode && item.prodotto.prodottoID == buildToEdit.cuffieID}">selected</c:if>>${item.prodotto.nome}</option>
+                        </c:forEach>
+                    </select>
+                    <div class="price-display" id="price-headset">€0.00</div>
+                </div>
             </div>
         </div>
 
@@ -366,11 +397,25 @@
     </form>
 </div>
 
-<%-- Lo script JS non ha bisogno di modifiche, ma l'avvio sì --%>
-<script src="${pageContext.request.contextPath}/static/js/build-configurator.js"></script>
+<%--
+    5. Avvio dello script JS, passando i dati per la preselezione se siamo in modalità modifica.
+--%>
+<script src="${pageContext.request.contextPath}/static/js/configurator.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        initializeConfigurator('${pageContext.request.contextPath}');
+        // Crea un oggetto per i dati di modifica solo se siamo in modalità edit
+        let buildToEditData = null;
+        <c:if test="${isEditMode}">
+            buildToEditData = {
+                cpu: ${buildToEdit.cpuID},
+                mobo: ${buildToEdit.schedaMadreID},
+                casepc: ${buildToEdit.casePcID}
+                // Aggiungi altri ID se hai altre cascate di compatibilità
+            };
+        </c:if>
+
+        // Chiama la funzione di inizializzazione passando il contextPath e i dati (che possono essere null)
+        initializeConfigurator('${pageContext.request.contextPath}', buildToEditData);
     });
 </script>
 

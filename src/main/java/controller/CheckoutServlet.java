@@ -36,7 +36,7 @@ public class CheckoutServlet extends HttpServlet {
         dispatcher.forward(req, resp);
     }
 
-   @Override
+  @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession(false);
         Cliente user = (session != null) ? (Cliente) session.getAttribute("user") : null;
@@ -46,20 +46,16 @@ public class CheckoutServlet extends HttpServlet {
             return;
         }
 
-        // 1. Recupera i dati del carrello usando lo stesso metodo helper della vista
         Map<String, Object> cartData = CarrelloManager.getCartDataForView(req);
         double total = (double) cartData.get("total");
 
-        // Se il carrello è vuoto, non procedere
         List<Map<String, Object>> buildGroups = (List<Map<String, Object>>) cartData.get("buildGroups");
         List<Map<String, Object>> singleItems = (List<Map<String, Object>>) cartData.get("singleItems");
         if (buildGroups.isEmpty() && singleItems.isEmpty()) {
-            // Reindirizza al carrello con un messaggio di errore (opzionale)
             resp.sendRedirect(req.getContextPath() + "/cart?error=empty");
             return;
         }
 
-        // 2. Crea l'oggetto Ordine
         Ordine ordine = new Ordine();
         ordine.setClienteID(user.getClienteID());
         ordine.setDataOrdine(Timestamp.from(Instant.now()));
@@ -67,31 +63,33 @@ public class CheckoutServlet extends HttpServlet {
         ordine.setTotale(total);
         ordine.setIndirizzoSpedizione(req.getParameter("indirizzo"));
         ordine.setCAPSpedizione(req.getParameter("cap"));
-        ordineDAO.doSave(ordine); // Salva l'ordine e ottiene l'ID
+        ordineDAO.doSave(ordine);
 
-        // 3. Crea gli oggetti Acquisto per ogni item nel carrello, ciclando su entrambe le liste
+        // --- LOGICA DI CREAZIONE ACQUISTO CORRETTA ---
 
         // Aggiungi i componenti delle build
         for (Map<String, Object> buildGroup : buildGroups) {
             List<Map<String, Object>> components = (List<Map<String, Object>>) buildGroup.get("components");
-            for (Map<String, Object> component : components) {
-                Prodotto p = (Prodotto) component.get("prodotto");
-                int q = (int) component.get("quantita");
+            for (Map<String, Object> componentMap : components) {
+                Prodotto p = (Prodotto) componentMap.get("prodotto");
+                // Estrai l'oggetto Carrello e da lì prendi la quantità
+                Carrello c = (Carrello) componentMap.get("carrelloItem");
+                int q = c.getQuantita();
                 creaAcquisto(ordine.getOrdineID(), p, q);
             }
         }
 
         // Aggiungi i prodotti singoli
-        for (Map<String, Object> item : singleItems) {
-            Prodotto p = (Prodotto) item.get("prodotto");
-            int q = (int) item.get("quantita");
+        for (Map<String, Object> itemMap : singleItems) {
+            Prodotto p = (Prodotto) itemMap.get("prodotto");
+            // Estrai l'oggetto Carrello e da lì prendi la quantità
+            Carrello c = (Carrello) itemMap.get("carrelloItem");
+            int q = c.getQuantita();
             creaAcquisto(ordine.getOrdineID(), p, q);
         }
 
-        // 4. Svuota il carrello dell'utente
         CarrelloManager.clearCart(req);
 
-        // 5. Reindirizza a una pagina di conferma
         session.setAttribute("lastOrderId", ordine.getOrdineID());
         resp.sendRedirect(req.getContextPath() + "/order-confirmation");
     }
