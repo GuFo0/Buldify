@@ -107,25 +107,40 @@ public class BuildServlet extends HttpServlet {
         dispatcher.forward(req, resp);
     }
 
-    private void showConfigurator(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // Per il filtro di compatibilità
-        req.setAttribute("cpus", prodottoDettagliatoDAO.doRetrieveAllCPUsWithDetails());
-        req.setAttribute("mobos", prodottoDettagliatoDAO.doRetrieveAllMotherboardsWithDetails());
+   private void showConfigurator(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    // 1. Recupera i componenti con dettagli specifici necessari per la logica AJAX/compatibilità.
+    // Questi metodi restituiscono già una List<ProdottoDettagliatoDTO>.
+    req.setAttribute("cpus", prodottoDettagliatoDAO.doRetrieveAllCPUsWithDetails());
+    req.setAttribute("mobos", prodottoDettagliatoDAO.doRetrieveAllMotherboardsWithDetails());
+    // Assicurati di aver creato questo metodo nel ProdottoDettagliatoDAO per il formato
+    req.setAttribute("cases", prodottoDettagliatoDAO.doRetrieveAllCasesWithDetails());
 
-        // Recupera tutti i componenti per i menu a tendina del configuratore
-        req.setAttribute("gpus", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.GPU));
-        req.setAttribute("rams", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.RAM));
-        req.setAttribute("psus", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.PSU));
-        req.setAttribute("cases", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.CasePC));
-        req.setAttribute("storage", prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.Archiviazione));
-        req.setAttribute("headsets", prodottoDAO.doRetrieveByPerifericaCategory(Periferica.CategoriaPeriferica.Cuffie));
-        req.setAttribute("monitors", prodottoDAO.doRetrieveByPerifericaCategory(Periferica.CategoriaPeriferica.Monitor));
-        req.setAttribute("mouses", prodottoDAO.doRetrieveByPerifericaCategory(Periferica.CategoriaPeriferica.Mouse));
-        req.setAttribute("keyboards", prodottoDAO.doRetrieveByPerifericaCategory(Periferica.CategoriaPeriferica.Tastiera));
+    // 2. Recupera gli altri componenti come semplici List<Prodotto>.
+    List<Prodotto> gpus = prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.GPU);
+    List<Prodotto> rams = prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.RAM);
+    List<Prodotto> psus = prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.PSU);
+    List<Prodotto> storage = prodottoDAO.doRetrieveByHardwareCategory(Hardware.CategoriaHardware.Archiviazione);
+    List<Prodotto> monitors = prodottoDAO.doRetrieveByPerifericaCategory(Periferica.CategoriaPeriferica.Monitor);
+    List<Prodotto> keyboards = prodottoDAO.doRetrieveByPerifericaCategory(Periferica.CategoriaPeriferica.Tastiera);
+    List<Prodotto> mouses = prodottoDAO.doRetrieveByPerifericaCategory(Periferica.CategoriaPeriferica.Mouse);
+    List<Prodotto> headsets = prodottoDAO.doRetrieveByPerifericaCategory(Periferica.CategoriaPeriferica.Cuffie);
 
-        RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/private-build-configurator.jsp");
-        dispatcher.forward(req, resp);
-    }
+    // 3. CONVERSIONE: Usa il metodo helper del ProdottoDettagliatoDAO per convertire
+    //    le liste di Prodotto in liste di ProdottoDettagliatoDTO.
+    //    Questo garantisce che la JSP riceva sempre lo stesso tipo di oggetto.
+    req.setAttribute("gpus", prodottoDettagliatoDAO.convertToDettagliato(gpus));
+    req.setAttribute("rams", prodottoDettagliatoDAO.convertToDettagliato(rams));
+    req.setAttribute("psus", prodottoDettagliatoDAO.convertToDettagliato(psus));
+    req.setAttribute("storage", prodottoDettagliatoDAO.convertToDettagliato(storage));
+    req.setAttribute("monitors", prodottoDettagliatoDAO.convertToDettagliato(monitors));
+    req.setAttribute("keyboards", prodottoDettagliatoDAO.convertToDettagliato(keyboards));
+    req.setAttribute("mouses", prodottoDettagliatoDAO.convertToDettagliato(mouses));
+    req.setAttribute("headsets", prodottoDettagliatoDAO.convertToDettagliato(headsets));
+
+    // 4. Inoltra alla JSP.
+    RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/private-build-configurator.jsp");
+    dispatcher.forward(req, resp);
+}
 
     private void saveCustomBuild(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         Cliente user = (Cliente) req.getSession().getAttribute("user");

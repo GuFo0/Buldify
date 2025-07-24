@@ -236,5 +236,55 @@ public class ProdottoDettagliatoDAO {
         return dto;
     }
 
+    public List<ProdottoDettagliato> doRetrieveAllCasesWithDetails() {
+    List<ProdottoDettagliato> prodottiDettagliati = new ArrayList<>();
+
+    // Query che unisce Prodotto e CasePC per ottenere i dettagli specifici
+    String query = "SELECT p.*, cpc.Formato, cpc.isRGB FROM Prodotto p JOIN CasePC cpc ON p.ProdottoID = cpc.CasePcID";
+
+    try (Connection con = ConPool.getConnection();
+         PreparedStatement ps = con.prepareStatement(query);
+         ResultSet rs = ps.executeQuery()) {
+
+        while (rs.next()) {
+            // 1. Estrai l'oggetto Prodotto base usando il metodo helper del ProdottoDAO
+            //    (Assicurati che prodottoDAO sia un'istanza di classe in ProdottoDettagliatoDAO)
+            Prodotto p = prodottoDAO.extractFromResultSet(rs);
+
+            // 2. Crea il DTO a partire dal Prodotto base
+            ProdottoDettagliato dto = new ProdottoDettagliato(p);
+
+            // 3. Aggiungi i dettagli specifici del CasePC al DTO
+            dto.setFormato(rs.getString("Formato"));
+            dto.setRGB(rs.getBoolean("isRGB"));
+
+            prodottiDettagliati.add(dto);
+        }
+    } catch (SQLException e) {
+        throw new RuntimeException(e);
+    }
+    return prodottiDettagliati;
+}
+
+public List<ProdottoDettagliato> convertToDettagliato(List<Prodotto> prodotti) {
+    // Se la lista di input è nulla o vuota, restituisci una nuova lista vuota per sicurezza
+    if (prodotti == null || prodotti.isEmpty()) {
+        return new ArrayList<>();
+    }
+
+    // Crea una nuova lista per contenere i DTO
+    List<ProdottoDettagliato> dtos = new ArrayList<>();
+
+    // Itera su ogni Prodotto nella lista di input
+    for (Prodotto p : prodotti) {
+        // Per ogni Prodotto, crea un nuovo ProdottoDettagliato
+        // e passagli l'oggetto Prodotto nel costruttore.
+        dtos.add(new ProdottoDettagliato(p));
+    }
+
+    // Restituisci la nuova lista di DTO
+    return dtos;
+}
+
 }
     
