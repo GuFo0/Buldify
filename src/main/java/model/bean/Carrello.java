@@ -1,18 +1,24 @@
 package model.bean;
 
 public class Carrello {
+    private int carrelloItemID; // Chiave primaria della tabella
     private int clienteID;
     private int prodottoID;
     private int quantita;
+    private Integer buildID; // Integer per gestire i valori NULL
 
-    // NUOVO CAMPO: Può essere null se il prodotto non fa parte di una build
-    private Integer buildID;
+    // Costruttori
+    public Carrello() {}
 
-    // --- Costruttori ---
-    public Carrello() {
+    // Getters e Setters
+    public int getCarrelloItemID() {
+        return carrelloItemID;
     }
 
-    // --- Getters e Setters ---
+    public void setCarrelloItemID(int carrelloItemID) {
+        this.carrelloItemID = carrelloItemID;
+    }
+
     public int getClienteID() {
         return clienteID;
     }

@@ -172,38 +172,55 @@ public class ApiServlet extends HttpServlet {
         }
     }
 
-    private void handleUpdateCart(HttpServletRequest req, HttpServletResponse resp, PrintWriter out) {
-        try {
-            String action = req.getParameter("action");
+private void handleUpdateCart(HttpServletRequest req, HttpServletResponse resp, PrintWriter out) {
+    try {
+        String action = req.getParameter("action");
+        if (action == null) throw new IllegalArgumentException("Azione non specificata");
 
-            switch (action) {
-                case "update":
-                case "remove":
+        Cliente user = (Cliente) req.getSession().getAttribute("user");
+
+
+        switch (action) {
+            case "update": {
+                int quantity = Integer.parseInt(req.getParameter("quantity"));
+                if (user != null) {
+                    int carrelloItemId = Integer.parseInt(req.getParameter("carrelloItemId"));
+                    CarrelloManager.updateItemQuantity(req, carrelloItemId, quantity);
+                } else {
                     int productId = Integer.parseInt(req.getParameter("productId"));
-                    if ("update".equals(action)) {
-                        int quantity = Integer.parseInt(req.getParameter("quantity"));
-                        CarrelloManager.updateItemQuantity(req, productId, quantity);
-                    } else {
-                        CarrelloManager.deleteItem(req, productId);
-                    }
-                    break;
-                case "removeBuild": // <-- NUOVA AZIONE
-                    int buildId = Integer.parseInt(req.getParameter("buildId"));
-                    CarrelloManager.deleteBuild(req, buildId);
-                    break;
-                default:
-                    throw new IllegalArgumentException("Azione non valida");
+                    CarrelloManager.updateItemQuantity(req, productId, quantity);
+                }
+                break;
             }
-
-            // Dopo ogni modifica, restituisci lo stato aggiornato del carrello
-            Map<String, Object> cartData = CarrelloManager.getCartDataForView(req); // Riusa il metodo helper
-            out.print(gson.toJson(cartData));
-
-        } catch (Exception e) {
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            out.print(gson.toJson(Map.of("error", "Richiesta non valida: " + e.getMessage())));
+            case "remove": {
+                if (user != null) {
+                    int carrelloItemId = Integer.parseInt(req.getParameter("carrelloItemId"));
+                    CarrelloManager.deleteItem(req, carrelloItemId);
+                } else {
+                    int productId = Integer.parseInt(req.getParameter("productId"));
+                    CarrelloManager.deleteItem(req, productId);
+                }
+                break;
+            }
+            case "removeBuild": {
+                int buildId = Integer.parseInt(req.getParameter("buildId"));
+                CarrelloManager.deleteBuild(req, buildId);
+                break;
+            }
+            default:
+                throw new IllegalArgumentException("Azione non valida: " + action);
         }
+
+        Map<String, Object> cartData = CarrelloManager.getCartDataForView(req);
+        out.print(gson.toJson(cartData));
+
+    } catch (Exception e) {
+        resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        out.print(gson.toJson(Map.of("error", "Richiesta non valida: " + e.getMessage())));
+        e.printStackTrace();
     }
+}
+
 
 
 

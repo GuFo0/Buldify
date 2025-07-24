@@ -5,38 +5,23 @@ function initializeConfigurator(contextPath) {
     const allSelects = document.querySelectorAll('.component-select');
     const totalPriceElem = document.getElementById('total-price-value');
 
-    // Funzione per aggiornare il prezzo totale
-    function updateTotalPrice() {
-        let total = 0;
-        allSelects.forEach(select => {
-            if (select.value) {
-                let spanPriceElement = document.getElementById(`price-${select.id}`);
-                const selectedOption = select.options[select.selectedIndex];
-                spanPriceElement.textContent = '€' + selectedOption.getAttribute('data-price');
-                total += parseFloat(selectedOption.getAttribute('data-price')) || 0;
-            }
-        });
-        totalPriceElem.textContent = '€' + total.toFixed(2);
+    // Funzione helper per le chiamate fetch
+    async function fetchData(url) {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Errore HTTP: ${response.status}`);
+        }
+        return await response.json();
     }
 
-    // Funzione per popolare un menu a tendina con i dati da AJAX
+    // Funzione helper per popolare un menu a tendina
     function populateSelect(selectElement, items, defaultText, compatibilityKey) {
-        selectElement.innerHTML = `<option value="">-- ${defaultText} --</option>`; // Reset
-
-        if (!items || items.length === 0) {
-            selectElement.disabled = true;
-            return;
-        }
-
-        // --- DEBUG DETTAGLIATO ---
-        console.log("Inizio a popolare il menu. Primo item ricevuto:", items[0]);
-
+        selectElement.innerHTML = `<option value="">-- ${defaultText} --</option>`;
         items.forEach(item => {
             const option = document.createElement('option');
-            option.value = item.ProdottoID;
-            option.textContent = item.Nome;
-            option.setAttribute('data-price', item.Prezzo);
-            // Aggiunge l'attributo di compatibilità per il passaggio successivo
+            option.value = item.prodotto.ProdottoID;
+            option.textContent = item.prodotto.Nome;
+            option.setAttribute('data-price', item.prodotto.Prezzo);
             if (compatibilityKey && item[compatibilityKey]) {
                 option.setAttribute(`data-${compatibilityKey}`, item[compatibilityKey]);
             }
@@ -45,51 +30,79 @@ function initializeConfigurator(contextPath) {
         selectElement.disabled = false;
     }
 
-    // 1. Evento: l'utente seleziona una CPU
-    cpuSelect.addEventListener('change', function() {
-        const selectedOption = this.options[this.selectedIndex];
-        const socket = selectedOption.getAttribute('data-socket');
+    // Funzione per aggiornare il prezzo totale
+    function updateTotalPrice() {
+        let total = 0;
+        allSelects.forEach(select => {
+            if (select.value) {
+                const selectedOption = select.options[select.selectedIndex];
+                total += parseFloat(selectedOption.getAttribute('data-price')) || 0;
+            }
+        });
+        totalPriceElem.textContent = '€' + total.toFixed(2);
+    }
 
-        console.log("Socket selezionato:", socket);
+    // --- LA NUOVA LOGICA CENTRALE ASINCRONA ---
+    async function setupCascadingSelects() {
+        // 1. Gestione CPU -> Scheda Madre
+        const selectedCpuOption = cpuSelect.options[cpuSelect.selectedIndex];
+        const socket = selectedCpuOption.getAttribute('data-socket');
 
-        moboSelect.innerHTML = '<option value="">-- Caricamento... --</option>';
         moboSelect.disabled = true;
-        caseSelect.innerHTML = '<option value="">-- Prima seleziona una Scheda Madre --</option>';
         caseSelect.disabled = true;
-        updateTotalPrice();
 
         if (socket) {
-            // Usa il contextPath passato come argomento per costruire l'URL corretto
-            fetch(`${contextPath}/api/compatible-mobos?socket=${socket}`)
-                .then(response => response.json())
-                .then(motherboards => {
-                      console.log("Dati ricevuti dal server:", motherboards);
-                    populateSelect(moboSelect, motherboards, 'Seleziona una Scheda Madre', 'formato');
-                });
+            const motherboards = await fetchData(`${contextPath}/api/compatible-mobos?socket=${socket}`);
+            populateSelect(moboSelect, motherboards, 'Seleziona una Scheda Madre', 'formato');
+
+            // Preseleziona la scheda madre se esiste un ID salvato
+            const moboIdToSelect = moboSelect.getAttribute('data-selected-id');
+            if (moboIdToSelect) {
+                moboSelect.value = moboIdToSelect;
+            }
         }
-    });
 
-    // 2. Evento: l'utente seleziona una Scheda Madre
-    moboSelect.addEventListener('change', function() {
-        const selectedOption = this.options[this.selectedIndex];
-        const formato = selectedOption.getAttribute('data-formato');
-
-        caseSelect.innerHTML = '<option value="">-- Caricamento... --</option>';
-        caseSelect.disabled = true;
-        updateTotalPrice();
+        // 2. Gestione Scheda Madre -> Case
+        const selectedMoboOption = moboSelect.options[moboSelect.selectedIndex];
+        const formato = selectedMoboOption ? selectedMoboOption.getAttribute('data-formato') : null;
 
         if (formato) {
-            // Usa il contextPath passato come argomento
-            fetch(`${contextPath}/api/compatible-cases?formato=${formato}`)
-                .then(response => response.json())
-                .then(cases => {
-                    populateSelect(caseSelect, cases, 'Seleziona un Case', null);
-                });
+            const cases = await fetchData(`${contextPath}/api/compatible-cases?formato=${formato}`);
+            populateSelect(caseSelect, cases, 'Seleziona un Case', null);
+
+            // Preseleziona il case se esiste un ID salvato
+            const caseIdToSelect = caseSelect.getAttribute('data-selected-id');
+            if (caseIdToSelect) {
+                caseSelect.value = caseIdToSelect;
+            }
         }
+
+        // 3. Aggiorna il prezzo finale
+        updateTotalPrice();
+    }
+
+    // --- GESTIONE DEGLI EVENTI ---
+    cpuSelect.addEventListener('change', () => {
+        // Quando la CPU cambia, resetta gli ID preselezionati per i figli
+        moboSelect.removeAttribute('data-selected-id');
+        caseSelect.removeAttribute('data-selected-id');
+        setupCascadingSelects();
     });
 
-    // Aggiungi un listener a tutti i menu per aggiornare il prezzo
+    moboSelect.addEventListener('change', () => {
+        // Quando la mobo cambia, resetta l'ID del case
+        caseSelect.removeAttribute('data-selected-id');
+        setupCascadingSelects();
+    });
+
+    // Aggiungi un listener a tutti i menu per aggiornare solo il prezzo
     allSelects.forEach(select => {
         select.addEventListener('change', updateTotalPrice);
     });
+
+    // --- AVVIO INIZIALE ---
+    // Avvia la cascata al caricamento della pagina se una CPU è già selezionata (modalità modifica)
+    if (cpuSelect.value) {
+        setupCascadingSelects();
+    }
 }

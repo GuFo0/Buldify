@@ -43,8 +43,11 @@ public class CartServlet extends HttpServlet {
             if ("add".equals(action)) {
                 int productId = Integer.parseInt(req.getParameter("productId"));
                 int quantity = (req.getParameter("quantity") != null) ? Integer.parseInt(req.getParameter("quantity")) : 1;
-
-                CarrelloManager.addItem(req, productId, quantity);
+                Carrello itemSingolo = new Carrello();
+                itemSingolo.setProdottoID(productId);
+                itemSingolo.setQuantita(quantity);
+                itemSingolo.setBuildID(null);
+                CarrelloManager.addItem(req, itemSingolo);
             }
             // Le azioni di update e remove sono gestite principalmente da AJAX,
             // ma potrebbero essere aggiunte qui per un fallback completo.
