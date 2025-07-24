@@ -21,6 +21,7 @@ import java.util.List;
 @WebServlet("/account")
 public class AccountServlet extends HttpServlet {
     private final OrdineDAO ordineDAO = new OrdineDAO();
+    private final ClienteDAO clienteDAO = new ClienteDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -28,17 +29,23 @@ public class AccountServlet extends HttpServlet {
         Cliente user = (session != null) ? (Cliente) session.getAttribute("user") : null;
 
         if (user == null) {
-            // User is not logged in, redirect to login page
             resp.sendRedirect(req.getContextPath() + "/auth");
             return;
         }
 
-        // User is logged in, fetch their orders
-        List<Ordine> orders = ordineDAO.doRetrieveByClienteId(user.getClienteID());
-        req.setAttribute("orders", orders);
+        String action = req.getParameter("action");
 
-        RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/account.jsp");
-        dispatcher.forward(req, resp);
+        if ("edit".equals(action)) {
+            // Mostra il form di modifica
+            RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/editProfile.jsp");
+            dispatcher.forward(req, resp);
+        } else {
+            // Mostra la pagina account normale
+            List<Ordine> orders = ordineDAO.doRetrieveByClienteId(user.getClienteID());
+            req.setAttribute("orders", orders);
+            RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/account.jsp");
+            dispatcher.forward(req, resp);
+        }
     }
 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -50,29 +57,47 @@ public class AccountServlet extends HttpServlet {
             return;
         }
 
-        String username = req.getParameter("username");
-        String cognome = req.getParameter("Cognome");
-        String email = req.getParameter("Email");
-        String telefono = req.getParameter("Telefono");
-        String indirizzo = req.getParameter("Indirizzo");
-        String cap = req.getParameter("CAP");
+        String action = req.getParameter("action");
 
-        String oldPassword = req.getParameter("oldPassword");
-        String newPassword = req.getParameter("newPassword");
-        String confirmPassword = req.getParameter("confirmPassword");
+        if ("updateProfile".equals(action)) {
+            // Aggiorna i dati del profilo
+            user.setNome(req.getParameter("username"));
+            user.setCognome(req.getParameter("cognome"));
+            user.setEmail(req.getParameter("email"));
+            user.setTelefono(req.getParameter("telefono"));
+            user.setIndirizzo(req.getParameter("indirizzo"));
+            user.setCap(req.getParameter("cap"));
 
-        if (!oldPassword.equals(confirmPassword)) {
-            req.setAttribute("error", "Password non valida.");
-            RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/login.jsp");
-            dispatcher.forward(req, resp);
+            // Gestione cambio password solo se compilata
+            String currentPassword = req.getParameter("currentPassword");
+            String newPassword = req.getParameter("newPassword");
+            String confirmPassword = req.getParameter("confirmPassword");
+
+            if (currentPassword != null && !currentPassword.isEmpty()
+                    && newPassword != null && !newPassword.isEmpty()) {
+
+                if (!PasswordUtils.checkPassword(currentPassword, user.getPasswordHash())) {
+                    req.setAttribute("error", "La password attuale non è corretta.");
+                    RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/editProfile.jsp");
+                    dispatcher.forward(req, resp);
+                    return;
+                }
+
+                if (!newPassword.equals(confirmPassword)) {
+                    req.setAttribute("error", "Le nuove password non coincidono.");
+                    RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/editProfile.jsp");
+                    dispatcher.forward(req, resp);
+                    return;
+                }
+
+                String hashedPassword = PasswordUtils.hashPassword(newPassword);
+                user.setPasswordHash(hashedPassword);
+            }
+
+            clienteDAO.doUpdate(user);
+            session.setAttribute("user", user);
+
+            resp.sendRedirect(req.getContextPath() + "/account?success=profile");
         }
-
-        String hashedPassword = PasswordUtils.hashPassword(newPassword);
-        user.setPasswordHash(hashedPassword);
-
-        ClienteDAO clienteDAO = new ClienteDAO();
-        clienteDAO.doUpdate(user);
-
-        resp.sendRedirect(req.getContextPath() + "/profilo?success=password");
     }
 }
