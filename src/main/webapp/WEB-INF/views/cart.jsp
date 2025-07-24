@@ -3,8 +3,9 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ include file="header.jspf" %>
 <style>
+
     .cart-container {
-        max-width: 1200px;
+        max-width: 1400px;
         margin: 2rem auto;
         padding: 0 20px;
     }
@@ -33,15 +34,28 @@
         color: var(--text-secondary);
     }
 
+    /* NUOVO: Contenitore principale per il layout a due colonne */
+    .cart-layout {
+        display: flex;
+        align-items: flex-start;
+        gap: 2rem;
+    }
+
+    /* NUOVO: Colonna sinistra per i prodotti */
+    .cart-main {
+        flex: 1; /* Occupa lo spazio rimanente */
+    }
+
     .cart-items {
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: 15px; /* Ridotto gap */
         margin-bottom: 2rem;
     }
 
     .cart-item {
         display: flex;
+        gap: 15px; /* Ridotto gap */
         background: var(--bg-card);
         border-radius: 12px;
         overflow: hidden;
@@ -55,38 +69,40 @@
     }
 
     .item-image {
-        width: 180px;
+        width: 120px; /* Ridotta larghezza */
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: center;
         background: linear-gradient(45deg, var(--gray-800), var(--gray-850));
-        padding: 15px;
+        padding: 10px; /* Ridotto padding */
     }
 
     .item-image img {
         max-width: 100%;
-        max-height: 140px;
+        max-height: 100px; /* Ridotta altezza */
         object-fit: contain;
     }
 
     .item-details {
         flex: 1;
-        padding: 20px;
+        padding: 15px; /* Ridotto padding */
         display: flex;
         flex-direction: column;
     }
 
     .item-name {
-        font-size: 1.2rem;
+        font-size: 1.1rem; /* Ridotto font-size */
         font-weight: 600;
-        margin-bottom: 10px;
+        margin-bottom: 8px; /* Ridotto margin */
         color: var(--text-primary);
     }
 
     .item-price {
         color: var(--violet-300);
         font-weight: 500;
-        margin-bottom: 15px;
+        margin-bottom: 12px; /* Ridotto margin */
+        font-size: 1rem;
     }
 
     .item-actions {
@@ -96,39 +112,40 @@
         margin-top: auto;
     }
 
-    .quantity-form {
+    /* NUOVO: Stili per i controlli quantità +/- */
+    .quantity-control {
         display: flex;
         align-items: center;
-        gap: 10px;
-    }
-
-    .quantity-input {
-        width: 70px;
-        padding: 8px 12px;
+        gap: 8px;
+        background: var(--bg-secondary);
         border-radius: 8px;
         border: 1px solid var(--border-color);
-        background: var(--bg-secondary);
+    }
+
+    .quantity-btn {
+        background: transparent;
+        border: none;
         color: var(--text-primary);
+        font-size: 1.2rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: 35px;
+        height: 35px;
+        transition: background 0.2s;
+    }
+    .quantity-btn:hover {
+        background: rgba(138, 43, 226, 0.1);
+    }
+
+    .quantity-value {
+        font-weight: 500;
+        min-width: 25px;
         text-align: center;
     }
 
-    .update-btn {
-        padding: 8px 16px;
-        background: var(--violet-600);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.3s;
-    }
-
-    .update-btn:hover {
-        background: var(--violet-500);
-    }
 
     .remove-btn {
-        padding: 8px 16px;
+        padding: 8px 12px; /* Ridotto padding */
         background: rgba(220, 53, 69, 0.2);
         color: #dc3545;
         border: 1px solid rgba(220, 53, 69, 0.5);
@@ -143,8 +160,8 @@
     }
 
     .item-subtotal {
-        width: 200px;
-        padding: 20px;
+        width: 150px; /* Ridotta larghezza */
+        padding: 15px; /* Ridotto padding */
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -155,14 +172,22 @@
 
     .subtotal-label {
         color: var(--text-secondary);
-        font-size: 0.9rem;
+        font-size: 0.8rem; /* Ridotto font-size */
         margin-bottom: 5px;
     }
 
     .subtotal-value {
-        font-size: 1.3rem;
+        font-size: 1.2rem; /* Ridotto font-size */
         font-weight: 700;
         color: var(--violet-300);
+    }
+
+    /* NUOVO: Colonna destra per il checkout, resa "sticky" */
+    .cart-sidebar {
+        width: 340px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 2rem;
     }
 
     .cart-summary {
@@ -220,23 +245,30 @@
         box-shadow: 0 6px 18px rgba(138, 43, 226, 0.4);
     }
 
+    @media (max-width: 992px) {
+        .cart-layout {
+            flex-direction: column;
+        }
+        .cart-sidebar {
+            width: 100%;
+            position: static; /* Rimuovi lo sticky su mobile */
+        }
+    }
+
     @media (max-width: 768px) {
         .cart-item {
             flex-direction: column;
         }
-
         .item-image {
             width: 100%;
             height: 180px;
         }
-
         .item-subtotal {
             width: 100%;
             border-left: none;
             border-top: 1px solid var(--border-color);
             align-items: center;
         }
-
         .item-actions {
             flex-wrap: wrap;
         }
@@ -244,127 +276,140 @@
 </style>
 
 <div class="cart-container">
-    <h1>Il Tuo Carrello</h1>
+    <div class="cart-header">
+        <h1 class="cart-title">Il Tuo Carrello</h1>
+    </div>
 
     <div id="cart-content">
         <c:if test="${empty cartData.buildGroups && empty cartData.singleItems}">
-            <p>Il tuo carrello è vuoto.</p>
+            <div class="empty-cart">
+                <p>Il tuo carrello è vuoto.</p>
+            </div>
         </c:if>
 
         <c:if test="${not empty cartData.buildGroups || not empty cartData.singleItems}">
-            <table class="cart-table">
-                    <%-- SEZIONE BUILD --%>
-                <c:forEach items="${cartData.buildGroups}" var="buildGroup">
-                    <tr style="background-color: #f0f8ff;">
-                        <th colspan="5">
-                            Build: <c:out value="${buildGroup.buildInfo.nome}"/>
+            <div class="cart-layout">
+                    <%-- COLONNA SINISTRA: ELENCO PRODOTTI --%>
+                <div class="cart-main">
+                    <div class="cart-items">
+                            <%-- SEZIONE BUILD --%>
+                        <c:forEach items="${cartData.buildGroups}" var="buildGroup">
+                            <div class="cart-item">
+                                <div class="item-details" style="width: 100%;">
+                                    <div class="item-name">
+                                        Build: <c:out value="${buildGroup.buildInfo.nome}"/>
+                                        <c:if test="${buildGroup.buildDiscountPercentage > 0}">
+                                            <span style="background-color: #dc3545; color: white; padding: 2px 6px; font-size: 0.8em; border-radius: 3px; margin-left: 10px;">
+                                                SCONTO ${buildGroup.buildDiscountPercentage}%
+                                            </span>
+                                        </c:if>
+                                    </div>
+                                    <div class="item-price">
+                                        Subtotale Build: <fmt:formatNumber value="${buildGroup.buildSubtotal}" type="currency" currencySymbol="€"/>
+                                        <c:if test="${buildGroup.buildDiscount > 0}">
+                                            | Sconto Applicato: -<fmt:formatNumber value="${buildGroup.buildDiscount}" type="currency" currencySymbol="€"/>
+                                        </c:if>
+                                    </div>
+                                    <div class="item-actions">
+                                        <button class="remove-btn remove-build-btn" data-build-id="${buildGroup.buildInfo.buildID}">
+                                            Rimuovi Build
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <c:forEach items="${buildGroup.components}" var="componentMap">
+                                <div class="cart-item">
+                                    <div class="item-image">
+                                        <img src="${pageContext.request.contextPath}/static/${componentMap.prodotto.immaginePath}" alt="${componentMap.prodotto.nome}">
+                                    </div>
+                                    <div class="item-details">
+                                        <div class="item-name"><c:out value="${componentMap.prodotto.nome}"/></div>
+                                        <div class="item-price"><fmt:formatNumber value="${componentMap.prodotto.prezzo}" type="currency" currencySymbol="€"/></div>
+                                    </div>
+                                    <div class="item-subtotal">
+                                        <div class="subtotal-label">Quantità</div>
+                                        <div class="subtotal-value"><c:out value="${componentMap.carrelloItem.quantita}"/></div>
+                                    </div>
+                                    <div class="item-subtotal">
+                                        <div class="subtotal-label">Subtotale</div>
+                                        <div class="subtotal-value"><fmt:formatNumber value="${componentMap.prodotto.prezzo * componentMap.carrelloItem.quantita}" type="currency" currencySymbol="€"/></div>
+                                    </div>
+                                </div>
+                            </c:forEach>
+                        </c:forEach>
 
-                                <%-- Mostra lo sconto solo se è presente --%>
-                            <c:if test="${buildGroup.buildDiscountPercentage > 0}">
-                                <span style="background-color: #dc3545; color: white; padding: 2px 6px; font-size: 0.8em; border-radius: 3px; margin-left: 10px;">
-                                    SCONTO ${buildGroup.buildDiscountPercentage}%
-                                </span>
-                            </c:if>
+                            <%-- SEZIONE PRODOTTI SINGOLI --%>
+                        <c:forEach items="${cartData.singleItems}" var="itemMap">
+                            <div class="cart-item">
+                                <div class="item-image">
+                                    <img src="${pageContext.request.contextPath}/static/images/${itemMap.prodotto.immaginePath}" alt="${itemMap.prodotto.nome}">
+                                </div>
+                                <div class="item-details">
+                                    <div class="item-name"><c:out value="${itemMap.prodotto.nome}"/></div>
+                                    <div class="item-price"><fmt:formatNumber value="${itemMap.prodotto.prezzo}" type="currency" currencySymbol="€"/></div>
+                                    <div class="item-actions">
+                                            <%-- NUOVO: Controlli Quantità +/- --%>
+                                        <c:choose>
+                                            <c:when test="${not empty sessionScope.user}">
+                                                <div class="quantity-control" data-item-id="${itemMap.carrelloItem.carrelloItemID}">
+                                                    <button type="button" class="quantity-btn" data-action="decrease">-</button>
+                                                    <span class="quantity-value">${itemMap.carrelloItem.quantita}</span>
+                                                    <button type="button" class="quantity-btn" data-action="increase">+</button>
+                                                </div>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <div class="quantity-control" data-product-id="${itemMap.prodotto.prodottoID}">
+                                                    <button type="button" class="quantity-btn" data-action="decrease">-</button>
+                                                    <span class="quantity-value">${itemMap.carrelloItem.quantita}</span>
+                                                    <button type="button" class="quantity-btn" data-action="increase">+</button>
+                                                </div>
+                                            </c:otherwise>
+                                        </c:choose>
 
-                            <br>
-                            <small>
-                                Subtotale Build: <fmt:formatNumber value="${buildGroup.buildSubtotal}" type="currency"
-                                                                   currencySymbol="€"/>
-                                <c:if test="${buildGroup.buildDiscount > 0}">
-                                    | Sconto Applicato: -<fmt:formatNumber value="${buildGroup.buildDiscount}"
-                                                                           type="currency" currencySymbol="€"/>
-                                </c:if>
-                            </small>
-                        </th>
-                        <th style="text-align: right;">
-                            <button class="remove-build-btn" data-build-id="${buildGroup.buildInfo.buildID}"
-                                    style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer;">
-                                Rimuovi Build
-                            </button>
-                        </th>
-                    </tr>
-                    <%-- Il ciclo forEach per i componenti rimane invariato --%>
-                    <c:forEach items="${buildGroup.components}" var="componentMap">
-                        <tr>
-                            <td><img
-                                    src="${pageContext.request.contextPath}/static/${componentMap.prodotto.immaginePath}"
-                                    alt="${componentMap.prodotto.nome}"></td>
-                            <td><c:out value="${componentMap.prodotto.nome}"/></td>
-                            <td><fmt:formatNumber value="${componentMap.prodotto.prezzo}" type="currency"
-                                                  currencySymbol="€"/></td>
-                            <td><c:out value="${componentMap.carrelloItem.quantita}"/></td>
-                            <td><fmt:formatNumber
-                                    value="${componentMap.prodotto.prezzo * componentMap.carrelloItem.quantita}"
-                                    type="currency" currencySymbol="€"/></td>
-                            <td></td>
-                        </tr>
-                    </c:forEach>
-                </c:forEach>
+                                            <%-- Pulsante Rimuovi --%>
+                                        <c:choose>
+                                            <c:when test="${not empty sessionScope.user}">
+                                                <button class="remove-btn remove-item-btn" data-item-id="${itemMap.carrelloItem.carrelloItemID}">Rimuovi</button>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <button class="remove-btn remove-item-btn" data-product-id="${itemMap.prodotto.prodottoID}">Rimuovi</button>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                </div>
+                                <div class="item-subtotal">
+                                    <div class="subtotal-label">Subtotale</div>
+                                    <div class="subtotal-value"><fmt:formatNumber value="${itemMap.itemSubtotal}" type="currency" currencySymbol="€"/></div>
+                                </div>
+                            </div>
+                        </c:forEach>
+                    </div>
+                </div>
 
-                    <%-- SEZIONE PRODOTTI SINGOLI --%>
-                <c:forEach items="${cartData.singleItems}" var="itemMap">
-                    <tr>
-                        <td><img src="${pageContext.request.contextPath}/static/${itemMap.prodotto.immaginePath}"
-                                 alt="${itemMap.prodotto.nome}"></td>
-                        <td><c:out value="${itemMap.prodotto.nome}"/></td>
-                        <td><fmt:formatNumber value="${itemMap.prodotto.prezzo}" type="currency"
-                                              currencySymbol="€"/></td>
-                        <td>
-                                <%-- Logica di scelta per l'input della quantità --%>
-                            <c:choose>
-                                <c:when test="${not empty sessionScope.user}">
-                                    <%-- Utente Loggato --%>
-                                    <input type="number" class="quantity-input"
-                                           data-item-id="${itemMap.carrelloItem.carrelloItemID}"
-                                           value="${itemMap.carrelloItem.quantita}" min="1" style="width: 60px;">
-                                </c:when>
-                                <c:otherwise>
-                                    <%-- Utente Guest --%>
-                                    <input type="number" class="quantity-input"
-                                           data-product-id="${itemMap.prodotto.prodottoID}"
-                                           value="${itemMap.carrelloItem.quantita}" min="1" style="width: 60px;">
-                                </c:otherwise>
-                            </c:choose>
-                        </td>
-                        <td><fmt:formatNumber value="${itemMap.itemSubtotal}" type="currency" currencySymbol="€"/></td>
-                        <td>
-                                <%-- Logica di scelta per il pulsante di rimozione --%>
-                            <c:choose>
-                                <c:when test="${not empty sessionScope.user}">
-                                    <%-- Utente Loggato --%>
-                                    <button class="remove-item-btn"
-                                            data-item-id="${itemMap.carrelloItem.carrelloItemID}">X
-                                    </button>
-                                </c:when>
-                                <c:otherwise>
-                                    <%-- Utente Guest --%>
-                                    <button class="remove-item-btn" data-product-id="${itemMap.prodotto.prodottoID}">X
-                                    </button>
-                                </c:otherwise>
-                            </c:choose>
-                        </td>
-                    </tr>
-                </c:forEach>
-            </table>
-
-            <div class="cart-summary" style="width: 300px; margin-left: auto; margin-top: 20px;">
-                <p>Subtotale: <span id="cart-subtotal-value"><fmt:formatNumber value="${cartData.subtotal}"
-                                                                               type="currency"
-                                                                               currencySymbol="€"/></span></p>
-                <p>Sconti Totali: <span id="cart-discount-value" style="color: #28a745;">- <fmt:formatNumber
-                        value="${cartData.totalDiscount}" type="currency" currencySymbol="€"/></span></p>
-                <hr>
-                <p><strong>Totale: <span id="cart-total-value"><fmt:formatNumber value="${cartData.total}"
-                                                                                 type="currency"
-                                                                                 currencySymbol="€"/></span></strong>
-                </p>
-                <a href="${pageContext.request.contextPath}/checkout" class="button" style="width: 100%;">Procedi al
-                    Checkout</a>
+                    <%-- COLONNA DESTRA: RIEPILOGO E CHECKOUT --%>
+                <div class="cart-sidebar">
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span class="summary-label">Subtotale</span>
+                            <span id="cart-subtotal-value" class="summary-value"><fmt:formatNumber value="${cartData.subtotal}" type="currency" currencySymbol="€"/></span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">Sconti Totali</span>
+                            <span id="cart-discount-value" class="summary-value" style="color: #28a745;">- <fmt:formatNumber value="${cartData.totalDiscount}" type="currency" currencySymbol="€"/></span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label grand-total">Totale</span>
+                            <span id="cart-total-value" class="summary-value grand-total"><fmt:formatNumber value="${cartData.total}" type="currency" currencySymbol="€"/></span>
+                        </div>
+                        <a href="${pageContext.request.contextPath}/checkout" class="checkout-btn">Procedi al Checkout</a>
+                    </div>
+                </div>
             </div>
         </c:if>
     </div>
 </div>
 
+<%-- Nota: il file cart-ajax.js dovrà essere aggiornato per gestire i click sui nuovi pulsanti +/- invece dell'evento 'change' sull'input --%>
 <script src="${pageContext.request.contextPath}/static/js/cart-ajax.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
