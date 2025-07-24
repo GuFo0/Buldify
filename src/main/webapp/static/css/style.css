@@ -91,26 +91,19 @@ body {
 
 .brand {
     display: flex;
-    align-items: center;
-    gap: 15px;
+    align-items: center; /* Allineamento verticale al centro */
+    gap: 15px; /* Spazio tra logo e testo */
 }
 
 .brand-icon {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     background: var(--violet-300);
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--bg-primary);
-    font-weight: bold;
-    font-size: 1.2rem;
-}
-.brand-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+    /* Rimuovi margin-right se presente */
 }
 
 .brand-name {
@@ -120,6 +113,14 @@ body {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    /* Aggiungi per evitare wrap indesiderato */
+    white-space: nowrap;
+}
+
+.brand-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
 }
 
 .top-icons {

@@ -8,13 +8,17 @@
     <title>Buildify - Il Tuo PC Su Misura</title>
     <%-- Assicurati che questo percorso punti al tuo file CSS unificato --%>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
-    <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/static/img/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/static/img/logoBuildify.png">
 </head>
 <body>
 <!-- Top Bar -->
 <div class="top-bar">
-    <div class="brand-icon">
-        <img src="${pageContext.request.contextPath}/static/img/logoBuildify.png">
+
+    <div class="brand">
+        <div class="brand-icon">
+
+            <img src="${pageContext.request.contextPath}/static/img/logoBuildify.png">
+        </div>
         <a href="${pageContext.request.contextPath}/" class="brand-name">Buildify</a>
     </div>
 
