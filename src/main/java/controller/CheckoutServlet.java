@@ -30,7 +30,7 @@ public class CheckoutServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         // Mostra la pagina di checkout con il riepilogo dell'ordine
-        Map<String, Object> cartData = CarrelloManager.getCartDataForJson(req); // Riusiamo il metodo dell'ApiServlet
+        Map<String, Object> cartData = CarrelloManager.getCartDataForView(req);
         req.setAttribute("cartData", cartData);
         RequestDispatcher dispatcher = req.getRequestDispatcher("/WEB-INF/views/checkout.jsp");
         dispatcher.forward(req, resp);
