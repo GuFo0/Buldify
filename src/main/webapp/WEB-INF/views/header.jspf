@@ -13,8 +13,8 @@
 <body>
 <!-- Top Bar -->
 <div class="top-bar">
-    <div class="brand">
-        <div class="brand-icon">B</div>
+    <div class="brand-icon">
+        <img src="${pageContext.request.contextPath}/static/img/logoBuildify.png">
         <a href="${pageContext.request.contextPath}/" class="brand-name">Buildify</a>
     </div>
 
